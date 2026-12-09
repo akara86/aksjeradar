@@ -37,8 +37,8 @@ jobs:
           MAX=$((340*60))
           if [ "$LEFT" -gt "$MAX" ]; then
             sleep "$MAX"
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/vekker.yml/dispatches" -f ref=main && echo "Sover videre i en ny kjøring"
+            for i in 1 2 3 4 5; do gh api -X POST "repos/${{ github.repository }}/actions/workflows/vekker.yml/dispatches" -f ref=main && break || sleep 20; done && echo "Sover videre i en ny kjøring"
           else
             sleep "$LEFT"
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/daily.yml/dispatches" -f ref=main && echo "Daglig analyse startet"
+            for i in 1 2 3 4 5; do gh api -X POST "repos/${{ github.repository }}/actions/workflows/daily.yml/dispatches" -f ref=main && break || sleep 20; done && echo "Daglig analyse startet"
           fi

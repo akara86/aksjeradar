@@ -113,7 +113,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          START=$(date -d "$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} --jq .run_started_at)" +%s)
+          set +e
+          START=$(date -d "$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} --jq .run_started_at)" +%s 2>/dev/null) || START=$(date +%s)
           D=$(date -u +%u); H=$(date -u +%H)
           if [ "$D" -le 5 ] && [ "$((10#$H))" -ge 6 ] && [ "$((10#$H))" -lt 21 ]; then
             WAIT=$(( 870 - ( $(date +%s) - START ) ))
@@ -121,9 +122,9 @@ jobs:
             # Bare én kjede: finnes det en annen intradag-kjøring startet etter denne som ikke er ferdig, stopper vi her
             ME=$(gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} --jq .created_at)
             OTHERS=$(gh api "repos/${{ github.repository }}/actions/workflows/intraday.yml/runs?per_page=20" --jq "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .status != \"completed\" and .created_at > \"$ME\")] | length")
-            if [ "$OTHERS" -gt 0 ]; then echo "En nyere kjøring er allerede i gang – lar den overta"; exit 0; fi
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/intraday.yml/dispatches" -f ref=main && echo "Neste kjøring startet"
+            if [ "${OTHERS:-0}" -gt 0 ] 2>/dev/null; then echo "En nyere kjøring er allerede i gang – lar den overta"; exit 0; fi
+            for i in 1 2 3 4 5; do gh api -X POST "repos/${{ github.repository }}/actions/workflows/intraday.yml/dispatches" -f ref=main && break || sleep 20; done && echo "Neste kjøring startet"
           else
             echo "Utenfor børstiden – starter vekkeren som setter i gang morgenanalysen"
-            gh api -X POST "repos/${{ github.repository }}/actions/workflows/vekker.yml/dispatches" -f ref=main || true
+            for i in 1 2 3 4 5; do gh api -X POST "repos/${{ github.repository }}/actions/workflows/vekker.yml/dispatches" -f ref=main && break || sleep 20; done || true
           fi
