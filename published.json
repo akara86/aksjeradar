@@ -1,0 +1,425 @@
+{
+ "generated_at": "2026-12-17T06:41:52Z",
+ "run_date": "2026-12-17",
+ "funds": {
+  "gambak": {
+   "price_nok": 537.82,
+   "last_date": "2026-12-16",
+   "nav": {
+    "last_date": "2026-12-16",
+    "last": 537.8192,
+    "first_date": "2023-12-18",
+    "estimated_days": 0,
+    "est_change": 0.0,
+    "corr": 0.614,
+    "te_daily": 0.00474,
+    "model": {
+     "weights": {
+      "NORW|0": 0.0844,
+      "NORW|1": 0.0492,
+      "OSEBX.OL|0": 0.4784,
+      "OSEBX.OL|1": -0.0822
+     },
+     "lam": 1e-05,
+     "beta": 0.53,
+     "te_model": 0.00474,
+     "te_proxy": 0.00859,
+     "te3_model": 0.00744,
+     "te3_proxy": 0.01113,
+     "n": 250
+    }
+   },
+   "deposit": "Fortsett vanlig sparing",
+   "level": "Nøytral",
+   "hist_last": "2026-12-16",
+   "hist_len": 520,
+   "fee": 1.3,
+   "holdings": {
+    "source": "0P0001LR11.IR",
+    "n_sectors": 10,
+    "top3": [
+     "DNB Bank ASA",
+     "Var Energi ASA",
+     "Storebrand ASA"
+    ]
+   },
+   "stress": {
+    "trade2018": -0.111,
+    "covid2020": -0.244,
+    "rates2022": -0.179,
+    "worst_12m": {
+     "ret": -0.13071291947366404,
+     "to": "2022-09-23"
+    }
+   },
+   "monthly_last": [
+    [
+     "2026-11",
+     -0.01475
+    ],
+    [
+     "2026-12",
+     -0.01477
+    ]
+   ]
+  },
+  "storebrand_solutions": {
+   "price_nok": 2681.84,
+   "last_date": "2026-12-16",
+   "nav": {
+    "last_date": "2026-12-15",
+    "last": 2672.323,
+    "first_date": "2023-12-18",
+    "estimated_days": 1,
+    "est_change": 0.0035609868291357483,
+    "corr": 0.651,
+    "te_daily": 0.0083,
+    "model": {
+     "weights": {
+      "ACWI|0": 0.3142,
+      "ACWI|1": 0.0185,
+      "IUSQ.DE|0": 0.4087,
+      "IUSQ.DE|1": 0.1532
+     },
+     "lam": 1e-05,
+     "beta": 0.895,
+     "te_model": 0.0083,
+     "te_proxy": 0.01062,
+     "te3_model": 0.01148,
+     "te3_proxy": 0.01408,
+     "n": 250
+    }
+   },
+   "deposit": "Fortsett vanlig sparing",
+   "level": "Nøytral",
+   "hist_last": "2026-12-16",
+   "hist_len": 520,
+   "fee": 0.9,
+   "holdings": {
+    "source": "0P0001EC8K.IR",
+    "n_sectors": 9,
+    "top3": [
+     "Visa Inc Class A",
+     "American Tower Corp",
+     "Palo Alto Networks Inc"
+    ]
+   },
+   "stress": {
+    "trade2018": -0.117,
+    "covid2020": -0.242,
+    "rates2022": -0.128,
+    "worst_12m": {
+     "ret": -0.10601011981311037,
+     "to": "2022-12-15"
+    }
+   },
+   "monthly_last": [
+    [
+     "2026-11",
+     0.05322
+    ],
+    [
+     "2026-12",
+     0.00229
+    ]
+   ]
+  },
+  "dnb_teknologi": {
+   "price_nok": 7293.7,
+   "last_date": "2026-12-16",
+   "nav": {
+    "last_date": "2026-12-15",
+    "last": 7239.9673,
+    "first_date": "2023-12-18",
+    "estimated_days": 1,
+    "est_change": 0.007420993827628619,
+    "corr": 0.679,
+    "te_daily": 0.00804,
+    "model": {
+     "weights": {
+      "QQQ|0": 0.3212,
+      "QQQ|1": -0.0117,
+      "EQQQ.DE|0": 0.3471,
+      "EQQQ.DE|1": 0.0233
+     },
+     "lam": 1e-05,
+     "beta": 0.68,
+     "te_model": 0.00804,
+     "te_proxy": 0.01088,
+     "te3_model": 0.012,
+     "te3_proxy": 0.01552,
+     "n": 250
+    }
+   },
+   "deposit": "Fortsett vanlig sparing",
+   "level": "Nøytral",
+   "hist_last": "2026-12-16",
+   "hist_len": 520,
+   "fee": 1.15,
+   "holdings": {
+    "source": "0P00000MVB.IR",
+    "n_sectors": 4,
+    "top3": [
+     "Microsoft Corp",
+     "Alphabet Inc Class A",
+     "NVIDIA Corp"
+    ]
+   },
+   "stress": {
+    "trade2018": -0.186,
+    "covid2020": -0.224,
+    "rates2022": -0.237,
+    "worst_12m": {
+     "ret": -0.2744553360574252,
+     "to": "2022-12-28"
+    }
+   },
+   "monthly_last": [
+    [
+     "2026-11",
+     0.04184
+    ],
+    [
+     "2026-12",
+     -0.0248
+    ]
+   ]
+  },
+  "klp_global": {
+   "price_nok": 1839.82,
+   "last_date": "2026-12-16",
+   "nav": {
+    "last_date": "2026-12-15",
+    "last": 1831.7524,
+    "first_date": "2023-12-18",
+    "estimated_days": 1,
+    "est_change": 0.004402853122532413,
+    "corr": 0.781,
+    "te_daily": 0.00632,
+    "model": {
+     "weights": {
+      "URTH|0": 0.4414,
+      "URTH|1": 0.0193,
+      "EUNL.DE|0": 0.2964,
+      "EUNL.DE|1": 0.0582
+     },
+     "lam": 1e-05,
+     "beta": 0.815,
+     "te_model": 0.00632,
+     "te_proxy": 0.00717,
+     "te3_model": 0.00652,
+     "te3_proxy": 0.00663,
+     "n": 250
+    }
+   },
+   "deposit": "Fortsett vanlig sparing",
+   "level": "Nøytral",
+   "hist_last": "2026-12-16",
+   "hist_len": 520,
+   "fee": 0.2,
+   "holdings": {
+    "source": "0P0001OPBL.IR",
+    "n_sectors": 11,
+    "top3": [
+     "Apple Inc",
+     "NVIDIA Corp",
+     "Microsoft Corp"
+    ]
+   },
+   "stress": {
+    "trade2018": -0.125,
+    "covid2020": -0.249,
+    "rates2022": -0.135,
+    "worst_12m": {
+     "ret": -0.10206566323275101,
+     "to": "2022-12-28"
+    }
+   },
+   "monthly_last": [
+    [
+     "2026-11",
+     0.03562
+    ],
+    [
+     "2026-12",
+     -0.02271
+    ]
+   ]
+  },
+  "klp_em": {
+   "price_nok": 1577.91,
+   "last_date": "2026-12-16",
+   "nav": {
+    "last_date": "2026-12-15",
+    "last": 1573.3142,
+    "first_date": "2023-12-18",
+    "estimated_days": 1,
+    "est_change": 0.002923956798053906,
+    "corr": 0.435,
+    "te_daily": 0.01031,
+    "model": {
+     "weights": {
+      "IEMG|0": 0.1716,
+      "IEMG|1": 0.2039,
+      "IS3N.DE|0": 0.2105,
+      "IS3N.DE|1": 0.1807
+     },
+     "lam": 0.001,
+     "beta": 0.767,
+     "te_model": 0.01031,
+     "te_proxy": 0.01892,
+     "te3_model": 0.00951,
+     "te3_proxy": 0.0172,
+     "n": 250
+    }
+   },
+   "deposit": "Vurder ekstrainnskudd",
+   "level": "Svært gunstig",
+   "hist_last": "2026-12-16",
+   "hist_len": 520,
+   "fee": 0.28,
+   "holdings": {
+    "source": "0P0001OPBE.IR",
+    "n_sectors": 11,
+    "top3": [
+     "Taiwan Semiconductor Manufacturing Co Ltd",
+     "Samsung Electronics Co Ltd",
+     "SK hynix Inc"
+    ]
+   },
+   "stress": {
+    "trade2018": -0.105,
+    "covid2020": -0.231,
+    "rates2022": -0.189,
+    "worst_12m": {
+     "ret": -0.1523739918126149,
+     "to": "2022-10-28"
+    }
+   },
+   "monthly_last": [
+    [
+     "2026-11",
+     0.04105
+    ],
+    [
+     "2026-12",
+     -0.03835
+    ]
+   ]
+  }
+ },
+ "market": {
+  "regime": "Blandet",
+  "summary": [
+   "Markedsbildet er blandet: S&P 500 er −5,9 % siste måned og under 200-dagers snittet. 48 % av aksjene Aksjeradar følger er i opptrend. Uroindeksen VIX står i 24 (normalt).",
+   "Sterkest siste 3 måneder: dagligvarer (defensive) (+14 pp), helse (+13 pp), eiendom (+11 pp). Svakest: teknologi (−8 pp), energi (−2 pp), råvarer og materialer (+3 pp) – målt mot S&P 500.",
+   "Den amerikanske 10-årsrenten er 4,89 % (−0,23 prosentpoeng siste måned) – fallende renter er medvind for vekstaksjer og eiendom.",
+   "Dollaren koster 10,09 kr (+4,6 % siste måned) – en svakere krone løfter utenlandske fond målt i NOK.",
+   "Modellen gir høyest fremover-score til energi (82), helse (71), dagligvarer (defensive) (67) – en blanding av momentum, analytikernes forventninger, prising og vekst."
+  ],
+  "top": [
+   [
+    "Energi",
+    "Nedgående",
+    82.5
+   ],
+   [
+    "Helse",
+    "Svekkes",
+    70.6
+   ],
+   [
+    "Dagligvarer (defensive)",
+    "I vinden",
+    66.6
+   ],
+   [
+    "Teknologi",
+    "Nedgående",
+    64.9
+   ],
+   [
+    "Råvarer og materialer",
+    "Nøytral",
+    60.5
+   ]
+  ]
+ },
+ "fx": {
+  "USD": {
+   "n": 2600,
+   "d0": "2016-12-19",
+   "last": 10.094,
+   "min": 7.641,
+   "max": 11.76
+  },
+  "EUR": {
+   "n": 2601,
+   "d0": "2016-12-19",
+   "last": 10.861,
+   "min": 8.802,
+   "max": 12.595
+  },
+  "SEK": {
+   "n": 2600,
+   "d0": "2016-12-19",
+   "last": 0.9575,
+   "min": 0.8999,
+   "max": 1.1244
+  },
+  "GBP": {
+   "n": 2601,
+   "d0": "2016-12-19",
+   "last": 12.956,
+   "min": 9.98,
+   "max": 14.312
+  }
+ },
+ "reports": [
+  [
+   "November 2026",
+   0.0197
+  ],
+  [
+   "Oktober 2026",
+   -0.0483
+  ]
+ ],
+ "picks": [
+  [
+   "DNB Fund India N",
+   63.8,
+   0.06055370534295479
+  ],
+  [
+   "DNB Health Care A",
+   60.4,
+   0.09100113283647993
+  ],
+  [
+   "Fundsmith Equity",
+   53.5,
+   0.11457452838898141
+  ],
+  [
+   "Nordea Norge Verdi",
+   46.3,
+   0.10395688262169922
+  ],
+  [
+   "Storebrand Renewable Energy N",
+   34.6,
+   -0.03876451847276896
+  ],
+  [
+   "SKAGEN Global A",
+   33.9,
+   0.11062235373491425
+  ],
+  [
+   "DNB Teknologi A",
+   33.6,
+   0.1381696369118608
+  ]
+ ]
+}

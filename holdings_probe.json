@@ -1,0 +1,1302 @@
+{
+ "0P0001OPBL.IR": {
+  "sector_weightings": {
+   "realestate": 0.016,
+   "consumer_cyclical": 0.0919,
+   "basic_materials": 0.0307,
+   "consumer_defensive": 0.0533,
+   "technology": 0.288,
+   "communication_services": 0.078600004,
+   "financial_services": 0.16430001,
+   "utilities": 0.024500001,
+   "industrials": 0.103,
+   "energy": 0.0427,
+   "healthcare": 0.107
+  },
+  "asset_classes": {
+   "cashPosition": 0.0023,
+   "stockPosition": 0.9973,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0004
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "0P0001OPBL.IR": 0.04863,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "0P0001OPBL.IR": 0.27035,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "0P0001OPBL.IR": 0.36825,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "0P0001OPBL.IR": 0.07359,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "0P0001OPBL.IR": 2704460.8,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "0P0001OPBL.IR": 16.35,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": null,
+   "family": "KLP Kapitalforvaltning AS",
+   "legalType": null
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "0P0001OPBL.IR": 0.001,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "0P0001OPBL.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "0P0001OPBL.IR": null,
+    "Category Average": null
+   }
+  ],
+  "description": "",
+  "top_holdings": [
+   {
+    "Symbol": "AAPL",
+    "Name": "Apple Inc",
+    "Holding Percent": 0.0596848
+   },
+   {
+    "Symbol": "NVDA",
+    "Name": "NVIDIA Corp",
+    "Holding Percent": 0.0403403
+   },
+   {
+    "Symbol": "MSFT",
+    "Name": "Microsoft Corp",
+    "Holding Percent": 0.0396953
+   },
+   {
+    "Symbol": "AMZN",
+    "Name": "Amazon.com Inc",
+    "Holding Percent": 0.0290105
+   },
+   {
+    "Symbol": "GOOGL",
+    "Name": "Alphabet Inc Class A",
+    "Holding Percent": 0.020004202
+   },
+   {
+    "Symbol": "AVGO",
+    "Name": "Broadcom Inc",
+    "Holding Percent": 0.016986001
+   },
+   {
+    "Symbol": "META",
+    "Name": "Meta Platforms Inc Class A",
+    "Holding Percent": 0.0161385
+   },
+   {
+    "Symbol": "GOOG",
+    "Name": "Alphabet Inc Class C",
+    "Holding Percent": 0.0158321
+   },
+   {
+    "Symbol": "TSLA",
+    "Name": "Tesla Inc",
+    "Holding Percent": 0.0136937
+   },
+   {
+    "Symbol": "LLY",
+    "Name": "Eli Lilly and Co",
+    "Holding Percent": 0.012885701
+   }
+  ]
+ },
+ "0P0001EC8K.IR": {
+  "sector_weightings": {
+   "realestate": 0.0394,
+   "consumer_cyclical": 0.054899998,
+   "basic_materials": 0.040799998,
+   "consumer_defensive": 0.0,
+   "technology": 0.2448,
+   "communication_services": 0.0463,
+   "financial_services": 0.103599995,
+   "utilities": 0.0146,
+   "industrials": 0.3991,
+   "energy": 0.0,
+   "healthcare": 0.056599997
+  },
+  "asset_classes": {
+   "cashPosition": 0.0034,
+   "stockPosition": 0.99660003,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "0P0001EC8K.IR": 0.04998,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "0P0001EC8K.IR": 0.35318,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "0P0001EC8K.IR": 0.59627,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "0P0001EC8K.IR": 0.08247,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "0P0001EC8K.IR": 429724.44,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "0P0001EC8K.IR": 16.15,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": null,
+   "family": "Storebrand Asset Management AS",
+   "legalType": null
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "0P0001EC8K.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "0P0001EC8K.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "0P0001EC8K.IR": null,
+    "Category Average": null
+   }
+  ],
+  "description": "",
+  "top_holdings": [
+   {
+    "Symbol": "V",
+    "Name": "Visa Inc Class A",
+    "Holding Percent": 0.0409807
+   },
+   {
+    "Symbol": "AMT",
+    "Name": "American Tower Corp",
+    "Holding Percent": 0.0392272
+   },
+   {
+    "Symbol": "PANW",
+    "Name": "Palo Alto Networks Inc",
+    "Holding Percent": 0.0344382
+   },
+   {
+    "Symbol": "6501.T",
+    "Name": "Hitachi Ltd",
+    "Holding Percent": 0.0329412
+   },
+   {
+    "Symbol": "CRWD",
+    "Name": "CrowdStrike Holdings Inc Class A",
+    "Holding Percent": 0.031035699
+   },
+   {
+    "Symbol": "PWR",
+    "Name": "Quanta Services Inc",
+    "Holding Percent": 0.0308583
+   },
+   {
+    "Symbol": "PRY.MI",
+    "Name": "Prysmian SpA",
+    "Holding Percent": 0.0300334
+   },
+   {
+    "Symbol": "ADSK",
+    "Name": "Autodesk Inc",
+    "Holding Percent": 0.028512198
+   },
+   {
+    "Symbol": "03750",
+    "Name": "Contemporary Amperex Technology Co Ltd Ordinary Shares - Class H",
+    "Holding Percent": 0.027909702
+   },
+   {
+    "Symbol": "NVDA",
+    "Name": "NVIDIA Corp",
+    "Holding Percent": 0.023568101
+   }
+  ]
+ },
+ "0P0001LR11.IR": {
+  "sector_weightings": {
+   "realestate": 0.0052,
+   "consumer_cyclical": 0.0317,
+   "basic_materials": 0.0177,
+   "consumer_defensive": 0.1299,
+   "technology": 0.028399998,
+   "communication_services": 0.0117999995,
+   "financial_services": 0.2976,
+   "utilities": 0.0062,
+   "industrials": 0.2033,
+   "energy": 0.2681,
+   "healthcare": 0.0
+  },
+  "asset_classes": {
+   "cashPosition": 0.0427,
+   "stockPosition": 0.9573,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "0P0001LR11.IR": 0.08868,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "0P0001LR11.IR": 0.43427,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "0P0001LR11.IR": 0.61909,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "0P0001LR11.IR": 0.16349,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "0P0001LR11.IR": 71200.1,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "0P0001LR11.IR": 4.42,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": null,
+   "family": "Alfred Berg Kapitalforvaltning AS",
+   "legalType": null
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "0P0001LR11.IR": 0.02,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "0P0001LR11.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "0P0001LR11.IR": null,
+    "Category Average": null
+   }
+  ],
+  "description": "",
+  "top_holdings": [
+   {
+    "Symbol": "DNB.OL",
+    "Name": "DNB Bank ASA",
+    "Holding Percent": 0.0983093
+   },
+   {
+    "Symbol": "VARO.ST",
+    "Name": "Var Energi ASA",
+    "Holding Percent": 0.0977757
+   },
+   {
+    "Symbol": "STB.OL",
+    "Name": "Storebrand ASA",
+    "Holding Percent": 0.0596036
+   },
+   {
+    "Symbol": "KOG.OL",
+    "Name": "Kongsberg Gruppen ASA",
+    "Holding Percent": 0.0535294
+   },
+   {
+    "Symbol": "MOWI.OL",
+    "Name": "Mowi ASA",
+    "Holding Percent": 0.050057903
+   },
+   {
+    "Symbol": "AKER.OL",
+    "Name": "Aker ASA Class A",
+    "Holding Percent": 0.0457937
+   },
+   {
+    "Symbol": "SUBC.OL",
+    "Name": "Subsea 7 SA",
+    "Holding Percent": 0.0449404
+   },
+   {
+    "Symbol": "SALM.OL",
+    "Name": "SalMar ASA",
+    "Holding Percent": 0.0437315
+   },
+   {
+    "Symbol": "SB1NO.OL",
+    "Name": "SpareBank 1 Sor Norge ASA",
+    "Holding Percent": 0.042216703
+   },
+   {
+    "Symbol": "FRO",
+    "Name": "Frontline PLC",
+    "Holding Percent": 0.040929098
+   }
+  ]
+ },
+ "0P0001OPBE.IR": {
+  "sector_weightings": {
+   "realestate": 0.0081,
+   "consumer_cyclical": 0.0836,
+   "basic_materials": 0.0523,
+   "consumer_defensive": 0.026500002,
+   "technology": 0.3967,
+   "communication_services": 0.059299998,
+   "financial_services": 0.2289,
+   "utilities": 0.013099999,
+   "industrials": 0.0619,
+   "energy": 0.0344,
+   "healthcare": 0.0353
+  },
+  "asset_classes": {
+   "cashPosition": 0.0082,
+   "stockPosition": 0.9918,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "0P0001OPBE.IR": 0.20237,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "0P0001OPBE.IR": 0.48792,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "0P0001OPBE.IR": 0.55387,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "0P0001OPBE.IR": 0.1396,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "0P0001OPBE.IR": 946628.5,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "0P0001OPBE.IR": 16.32,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": null,
+   "family": "KLP Kapitalforvaltning AS",
+   "legalType": null
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "0P0001OPBE.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "0P0001OPBE.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "0P0001OPBE.IR": null,
+    "Category Average": null
+   }
+  ],
+  "description": "",
+  "top_holdings": [
+   {
+    "Symbol": "2330.TW",
+    "Name": "Taiwan Semiconductor Manufacturing Co Ltd",
+    "Holding Percent": 0.1539847
+   },
+   {
+    "Symbol": "005930.KQ",
+    "Name": "Samsung Electronics Co Ltd",
+    "Holding Percent": 0.0591246
+   },
+   {
+    "Symbol": "000660.KQ",
+    "Name": "SK hynix Inc",
+    "Holding Percent": 0.0478364
+   },
+   {
+    "Symbol": "0700.HK",
+    "Name": "Tencent Holdings Ltd",
+    "Holding Percent": 0.025390798
+   },
+   {
+    "Symbol": "9988.HK",
+    "Name": "Alibaba Group Holding Ltd Ordinary Shares",
+    "Holding Percent": 0.0179673
+   },
+   {
+    "Symbol": "2454.TW",
+    "Name": "MediaTek Inc",
+    "Holding Percent": 0.0159558
+   },
+   {
+    "Symbol": "00939",
+    "Name": "China Construction Bank Corp Class H",
+    "Holding Percent": 0.0110224
+   },
+   {
+    "Symbol": "005935",
+    "Name": "Samsung Electronics Co Ltd Pfd Registered Shs Non-Voting",
+    "Holding Percent": 0.010514701
+   },
+   {
+    "Symbol": "RELIANCE.NS",
+    "Name": "Reliance Industries Ltd",
+    "Holding Percent": 0.0079576
+   },
+   {
+    "Symbol": "2317.TW",
+    "Name": "Hon Hai Precision Industry Co Ltd",
+    "Holding Percent": 0.007676
+   }
+  ]
+ },
+ "0P00000MVB.IR": {
+  "sector_weightings": {
+   "realestate": 0.0,
+   "consumer_cyclical": 0.09020001,
+   "basic_materials": 0.0,
+   "consumer_defensive": 0.0,
+   "technology": 0.63240004,
+   "communication_services": 0.2045,
+   "financial_services": 0.0729,
+   "utilities": 0.0,
+   "industrials": 0.0,
+   "energy": 0.0,
+   "healthcare": 0.0
+  },
+  "asset_classes": {
+   "cashPosition": 0.0134000005,
+   "stockPosition": 0.9865,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "0P00000MVB.IR": 0.04668,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "0P00000MVB.IR": 0.2102,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "0P00000MVB.IR": 0.29297,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "0P00000MVB.IR": 0.07181,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "0P00000MVB.IR": 2674757.5,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "0P00000MVB.IR": 23.72,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": null,
+   "family": "DNB Asset Management AS",
+   "legalType": null
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "0P00000MVB.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "0P00000MVB.IR": null,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "0P00000MVB.IR": null,
+    "Category Average": null
+   }
+  ],
+  "description": "",
+  "top_holdings": [
+   {
+    "Symbol": "MSFT",
+    "Name": "Microsoft Corp",
+    "Holding Percent": 0.084223405
+   },
+   {
+    "Symbol": "GOOGL",
+    "Name": "Alphabet Inc Class A",
+    "Holding Percent": 0.0661278
+   },
+   {
+    "Symbol": "NVDA",
+    "Name": "NVIDIA Corp",
+    "Holding Percent": 0.0561643
+   },
+   {
+    "Symbol": "AMZN",
+    "Name": "Amazon.com Inc",
+    "Holding Percent": 0.0484645
+   },
+   {
+    "Symbol": "AVGO",
+    "Name": "Broadcom Inc",
+    "Holding Percent": 0.045722798
+   },
+   {
+    "Symbol": "ERIC-B.ST",
+    "Name": "Telefonaktiebolaget L M Ericsson Class B",
+    "Holding Percent": 0.041947298
+   },
+   {
+    "Symbol": "META",
+    "Name": "Meta Platforms Inc Class A",
+    "Holding Percent": 0.0352518
+   },
+   {
+    "Symbol": "V",
+    "Name": "Visa Inc Class A",
+    "Holding Percent": 0.0348901
+   },
+   {
+    "Symbol": "ADYEN.AS",
+    "Name": "Adyen NV",
+    "Holding Percent": 0.0347672
+   },
+   {
+    "Symbol": "MA",
+    "Name": "Mastercard Inc Class A",
+    "Holding Percent": 0.0340372
+   }
+  ]
+ },
+ "URTH": {
+  "sector_weightings": {
+   "realestate": 0.0159,
+   "consumer_cyclical": 0.0922,
+   "basic_materials": 0.0304,
+   "consumer_defensive": 0.054899998,
+   "technology": 0.2877,
+   "communication_services": 0.0783,
+   "financial_services": 0.16239999,
+   "utilities": 0.0256,
+   "industrials": 0.10520001,
+   "energy": 0.0421,
+   "healthcare": 0.105299994
+  },
+  "asset_classes": {
+   "cashPosition": 0.0028,
+   "stockPosition": 0.9968,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0004
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "URTH": 0.04852,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "URTH": 0.26672,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "URTH": 0.35824,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "URTH": 0.07279,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "URTH": null,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "URTH": null,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": "Global Large-Stock Blend",
+   "family": "iShares",
+   "legalType": "Exchange Traded Fund"
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "URTH": 0.0023999999,
+    "Category Average": 0.0093474
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "URTH": 0.04,
+    "Category Average": 0.4889
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "URTH": 279842.84,
+    "Category Average": 279842.84
+   }
+  ],
+  "description": "The fund generally will invest at least 80% of its assets in the component securities of the underlying index and in investments that have economic characteristics that are substantially identical to the component securities of the underlying index. The index is designed to measure the performance of equity securities in the large and mid-capitalization segments of developed market countries.",
+  "top_holdings": [
+   {
+    "Symbol": "AAPL",
+    "Name": "Apple Inc",
+    "Holding Percent": 0.0596495
+   },
+   {
+    "Symbol": "NVDA",
+    "Name": "NVIDIA Corp",
+    "Holding Percent": 0.040324897
+   },
+   {
+    "Symbol": "MSFT",
+    "Name": "Microsoft Corp",
+    "Holding Percent": 0.0396806
+   },
+   {
+    "Symbol": "AMZN",
+    "Name": "Amazon.com Inc",
+    "Holding Percent": 0.0289999
+   },
+   {
+    "Symbol": "GOOGL",
+    "Name": "Alphabet Inc Class A",
+    "Holding Percent": 0.0199967
+   },
+   {
+    "Symbol": "AVGO",
+    "Name": "Broadcom Inc",
+    "Holding Percent": 0.0169799
+   },
+   {
+    "Symbol": "META",
+    "Name": "Meta Platforms Inc Class A",
+    "Holding Percent": 0.016132701
+   },
+   {
+    "Symbol": "GOOG",
+    "Name": "Alphabet Inc Class C",
+    "Holding Percent": 0.0158261
+   },
+   {
+    "Symbol": "TSLA",
+    "Name": "Tesla Inc",
+    "Holding Percent": 0.0136886
+   },
+   {
+    "Symbol": "LLY",
+    "Name": "Eli Lilly and Co",
+    "Holding Percent": 0.0128818
+   }
+  ]
+ },
+ "ACWI": {
+  "sector_weightings": {
+   "realestate": 0.0154,
+   "consumer_cyclical": 0.090900004,
+   "basic_materials": 0.033,
+   "consumer_defensive": 0.052199997,
+   "technology": 0.2999,
+   "communication_services": 0.0762,
+   "financial_services": 0.16870001,
+   "utilities": 0.025,
+   "industrials": 0.1001,
+   "energy": 0.041500002,
+   "healthcare": 0.096999995
+  },
+  "asset_classes": {
+   "cashPosition": 0.0029,
+   "stockPosition": 0.9968,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0004
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "ACWI": 0.05253,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "ACWI": 0.29104,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "ACWI": 0.37776,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "ACWI": 0.07998,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "ACWI": null,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "ACWI": null,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": "Global Large-Stock Blend",
+   "family": "iShares",
+   "legalType": "Exchange Traded Fund"
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "ACWI": 0.003,
+    "Category Average": 0.0093474
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "ACWI": 0.04,
+    "Category Average": 0.4889
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "ACWI": 250152.2,
+    "Category Average": 250152.2
+   }
+  ],
+  "description": "The fund seeks to track the investment results of the MSCI ACWI (the “underlying index”), which is a free float-adjusted market capitalization-weighted index designed to measure the combined equity market performance of developed and emerging markets countries. The underlying index may include large- and mid-capitalization companies.",
+  "top_holdings": [
+   {
+    "Symbol": "AAPL",
+    "Name": "Apple Inc",
+    "Holding Percent": 0.0529152
+   },
+   {
+    "Symbol": "NVDA",
+    "Name": "NVIDIA Corp",
+    "Holding Percent": 0.0357907
+   },
+   {
+    "Symbol": "MSFT",
+    "Name": "Microsoft Corp",
+    "Holding Percent": 0.0352008
+   },
+   {
+    "Symbol": "AMZN",
+    "Name": "Amazon.com Inc",
+    "Holding Percent": 0.0257252
+   },
+   {
+    "Symbol": "GOOGL",
+    "Name": "Alphabet Inc Class A",
+    "Holding Percent": 0.0177684
+   },
+   {
+    "Symbol": "2330.TW",
+    "Name": "Taiwan Semiconductor Manufacturing Co Ltd",
+    "Holding Percent": 0.0174841
+   },
+   {
+    "Symbol": "AVGO",
+    "Name": "Broadcom Inc",
+    "Holding Percent": 0.015070501
+   },
+   {
+    "Symbol": "META",
+    "Name": "Meta Platforms Inc Class A",
+    "Holding Percent": 0.0143136
+   },
+   {
+    "Symbol": "GOOG",
+    "Name": "Alphabet Inc Class C",
+    "Holding Percent": 0.0140175
+   },
+   {
+    "Symbol": "TSLA",
+    "Name": "Tesla Inc",
+    "Holding Percent": 0.012151999
+   }
+  ]
+ },
+ "NORW": {
+  "sector_weightings": {
+   "realestate": 0.0019,
+   "consumer_cyclical": 0.0062,
+   "basic_materials": 0.072399996,
+   "consumer_defensive": 0.1221,
+   "technology": 0.031600002,
+   "communication_services": 0.056799997,
+   "financial_services": 0.24229999,
+   "utilities": 0.0054,
+   "industrials": 0.1565,
+   "energy": 0.3047,
+   "healthcare": 0.0
+  },
+  "asset_classes": {
+   "cashPosition": 0.0027,
+   "stockPosition": 0.9973,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "NORW": 0.0882,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "NORW": 0.46985,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "NORW": 0.68384,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "NORW": 0.17785,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "NORW": null,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "NORW": null,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": "Focused Region",
+   "family": "Global X Funds",
+   "legalType": "Exchange Traded Fund"
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "NORW": 0.005,
+    "Category Average": 0.0
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "NORW": 0.08979999,
+    "Category Average": null
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "NORW": 13049.31,
+    "Category Average": 13049.31
+   }
+  ],
+  "description": "The fund invests at least 80% of its total assets in the securities of the underlying index and in American Depositary Receipts (\"ADRs\") and Global Depositary Receipts (\"GDRs\") based on the securities in the underlying index. The underlying index is designed to represent the performance of the broad Norway equity universe. The fund is non-diversified.",
+  "top_holdings": [
+   {
+    "Symbol": "DNB.OL",
+    "Name": "DNB Bank ASA",
+    "Holding Percent": 0.118681
+   },
+   {
+    "Symbol": "EQNR.OL",
+    "Name": "Equinor ASA",
+    "Holding Percent": 0.1174362
+   },
+   {
+    "Symbol": "KOG.OL",
+    "Name": "Kongsberg Gruppen ASA",
+    "Holding Percent": 0.0700107
+   },
+   {
+    "Symbol": "AKRBP.OL",
+    "Name": "Aker BP ASA",
+    "Holding Percent": 0.0527746
+   },
+   {
+    "Symbol": "MOWI.OL",
+    "Name": "Mowi ASA",
+    "Holding Percent": 0.045335203
+   },
+   {
+    "Symbol": "NHY.OL",
+    "Name": "Norsk Hydro ASA",
+    "Holding Percent": 0.039721
+   },
+   {
+    "Symbol": "TEL.OL",
+    "Name": "Telenor ASA",
+    "Holding Percent": 0.038213402
+   },
+   {
+    "Symbol": "SUBC.OL",
+    "Name": "Subsea 7 SA",
+    "Holding Percent": 0.036751002
+   },
+   {
+    "Symbol": "STB.OL",
+    "Name": "Storebrand ASA",
+    "Holding Percent": 0.0364214
+   },
+   {
+    "Symbol": "ORK.OL",
+    "Name": "Orkla ASA",
+    "Holding Percent": 0.0340678
+   }
+  ]
+ },
+ "IEMG": {
+  "sector_weightings": {
+   "realestate": 0.0173,
+   "consumer_cyclical": 0.085,
+   "basic_materials": 0.0571,
+   "consumer_defensive": 0.0315,
+   "technology": 0.3735,
+   "communication_services": 0.0573,
+   "financial_services": 0.2067,
+   "utilities": 0.0209,
+   "industrials": 0.0748,
+   "energy": 0.0361,
+   "healthcare": 0.0399
+  },
+  "asset_classes": {
+   "cashPosition": 0.0046,
+   "stockPosition": 0.9953,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0001,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "IEMG": 0.22181,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "IEMG": 0.51071,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "IEMG": 0.65732,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "IEMG": 0.15307,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "IEMG": null,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "IEMG": null,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": "Diversified Emerging Mkts",
+   "family": "iShares",
+   "legalType": "Exchange Traded Fund"
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "IEMG": 0.00090000004,
+    "Category Average": 0.010580501
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "IEMG": 0.06,
+    "Category Average": 0.5726
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "IEMG": 63555.9,
+    "Category Average": 63555.9
+   }
+  ],
+  "description": "The fund generally will invest at least 80% of its assets in the component securities of the underlying index and in investments that have economic characteristics that are substantially identical to the component securities of the underlying index. The index is designed to measure large-, mid- and small-cap equity market performance in the global emerging markets.",
+  "top_holdings": [
+   {
+    "Symbol": "2330.TW",
+    "Name": "Taiwan Semiconductor Manufacturing Co Ltd",
+    "Holding Percent": 0.1359327
+   },
+   {
+    "Symbol": "005930.KQ",
+    "Name": "Samsung Electronics Co Ltd",
+    "Holding Percent": 0.0539673
+   },
+   {
+    "Symbol": "000660.KQ",
+    "Name": "SK hynix Inc",
+    "Holding Percent": 0.0418934
+   },
+   {
+    "Symbol": "0700.HK",
+    "Name": "Tencent Holdings Ltd",
+    "Holding Percent": 0.022449601
+   },
+   {
+    "Symbol": "9988.HK",
+    "Name": "Alibaba Group Holding Ltd Ordinary Shares",
+    "Holding Percent": 0.0157449
+   },
+   {
+    "Symbol": "2454.TW",
+    "Name": "MediaTek Inc",
+    "Holding Percent": 0.0139703
+   },
+   {
+    "Symbol": "00939",
+    "Name": "China Construction Bank Corp Class H",
+    "Holding Percent": 0.0087239
+   },
+   {
+    "Symbol": "HDFCBANK.NS",
+    "Name": "HDFC Bank Ltd",
+    "Holding Percent": 0.0086097
+   },
+   {
+    "Symbol": "ICICIBANK.NS",
+    "Name": "ICICI Bank Ltd",
+    "Holding Percent": 0.0076708
+   },
+   {
+    "Symbol": "005935",
+    "Name": "Samsung Electronics Co Ltd Pfd Registered Shs Non-Voting",
+    "Holding Percent": 0.007531
+   }
+  ]
+ },
+ "QQQ": {
+  "sector_weightings": {
+   "realestate": 0.0,
+   "consumer_cyclical": 0.12149999,
+   "basic_materials": 0.0115,
+   "consumer_defensive": 0.074200004,
+   "technology": 0.5427,
+   "communication_services": 0.1234,
+   "financial_services": 0.0023999999,
+   "utilities": 0.0119,
+   "industrials": 0.0561,
+   "energy": 0.0047,
+   "healthcare": 0.0517
+  },
+  "asset_classes": {
+   "cashPosition": 0.00059999997,
+   "stockPosition": 0.9994,
+   "bondPosition": 0.0,
+   "preferredPosition": 0.0,
+   "convertiblePosition": 0.0,
+   "otherPosition": 0.0
+  },
+  "equity_holdings": [
+   {
+    "Average": "Price/Earnings",
+    "QQQ": 0.04042,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Book",
+    "QQQ": 0.13324,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Sales",
+    "QQQ": 0.17835,
+    "Category Average": null
+   },
+   {
+    "Average": "Price/Cashflow",
+    "QQQ": 0.05321,
+    "Category Average": null
+   },
+   {
+    "Average": "Median Market Cap",
+    "QQQ": null,
+    "Category Average": null
+   },
+   {
+    "Average": "3 Year Earnings Growth",
+    "QQQ": null,
+    "Category Average": null
+   }
+  ],
+  "fund_overview": {
+   "categoryName": "Large Growth",
+   "family": "Invesco",
+   "legalType": "Exchange Traded Fund"
+  },
+  "fund_operations": [
+   {
+    "Attributes": "Annual Report Expense Ratio",
+    "QQQ": 0.0018000001,
+    "Category Average": 0.0089579
+   },
+   {
+    "Attributes": "Annual Holdings Turnover",
+    "QQQ": 0.0,
+    "Category Average": 0.6156
+   },
+   {
+    "Attributes": "Total Net Assets",
+    "QQQ": 686108.8,
+    "Category Average": 686108.8
+   }
+  ],
+  "description": "To maintain the correspondence between the composition and weights of the securities in the trust (the \"securities\") and the stocks in the NASDAQ-100 Index®, the adviser adjusts the securities from time to time to conform to periodic changes in the identity and/or relative weights of index securities. The composition and weighting of the securities portion of a portfolio deposit are also adjusted to conform to changes in the index.",
+  "top_holdings": [
+   {
+    "Symbol": "AAPL",
+    "Name": "Apple Inc",
+    "Holding Percent": 0.0880378
+   },
+   {
+    "Symbol": "NVDA",
+    "Name": "NVIDIA Corp",
+    "Holding Percent": 0.062649205
+   },
+   {
+    "Symbol": "MSFT",
+    "Name": "Microsoft Corp",
+    "Holding Percent": 0.061648402
+   },
+   {
+    "Symbol": "AMZN",
+    "Name": "Amazon.com Inc",
+    "Holding Percent": 0.0475579
+   },
+   {
+    "Symbol": "TSLA",
+    "Name": "Tesla Inc",
+    "Holding Percent": 0.0370368
+   },
+   {
+    "Symbol": "MU",
+    "Name": "Micron Technology Inc",
+    "Holding Percent": 0.0366849
+   },
+   {
+    "Symbol": "AMD",
+    "Name": "Advanced Micro Devices Inc",
+    "Holding Percent": 0.032852698
+   },
+   {
+    "Symbol": "META",
+    "Name": "Meta Platforms Inc Class A",
+    "Holding Percent": 0.0320989
+   },
+   {
+    "Symbol": "WMT",
+    "Name": "Walmart Inc",
+    "Holding Percent": 0.0297492
+   },
+   {
+    "Symbol": "GOOGL",
+    "Name": "Alphabet Inc Class A",
+    "Holding Percent": 0.0295144
+   }
+  ]
+ }
+}
