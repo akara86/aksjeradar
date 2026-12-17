@@ -1579,6 +1579,7 @@
       </div></div>`, push, { bankupd: true });
     const tryCode = () => {
       const r = parseBankCode($("#bu-code").value);
+      if (r && r.deps.length && !Object.keys(r.funds).length) { history.back(); setTimeout(() => applyDepositCode(r), 50); return true; }
       if (!r || !r.date) return false;
       const rows = Object.entries(r.funds).filter(([id]) => fundById(id)).map(([id, a]) => ({ id, value: a[0], cost: a[1], pend: a[2] })).filter(x => x.value > 0);
       if (!rows.length) return false;
@@ -1612,10 +1613,11 @@
   function parseBankCode(txt) {
     try {
       const o = JSON.parse(String(txt || "").trim());
-      if (!o || typeof o.funds !== "object") return null;
+      if (!o || (typeof o.funds !== "object" && !Array.isArray(o.deposits))) return null;
       const funds = {};
-      for (const [id, a] of Object.entries(o.funds)) funds[id] = (Array.isArray(a) ? a : [a]).map(x => +x || 0);
-      return { date: /^\d{4}-\d{2}-\d{2}$/.test(o.date || "") ? o.date : null, total: +o.total || 0, funds };
+      for (const [id, a] of Object.entries(o.funds || {})) funds[id] = (Array.isArray(a) ? a : [a]).map(x => +x || 0);
+      const deps = (o.deposits || []).filter(d => d && d.id && /^\d{4}-\d{2}-\d{2}$/.test(d.date || "") && +d.amount > 0).map(d => ({ id: d.id, date: d.date, amount: Math.round(+d.amount) }));
+      return { date: /^\d{4}-\d{2}-\d{2}$/.test(o.date || "") ? o.date : null, total: +o.total || 0, funds, deps };
     } catch (e) { return null; }
   }
   function saveBankUpdate() {
@@ -1658,10 +1660,26 @@
     clearTimeout(flash.t); flash.t = setTimeout(() => { el.hidden = true; }, 5000);
   }
   // Ett trykk: les koden fra utklippstavlen og oppdater alle fond
+  // Kode med bare innskudd: legg dem til (samme fond + dato + beløp legges ikke inn to ganger)
+  function applyDepositCode(r) {
+    pf = pfLoad();
+    if (!Array.isArray(pf.deposits)) pf.deposits = [];
+    let n = 0, dup = 0;
+    for (const d of r.deps.filter(d => fundById(d.id))) {
+      if (pf.deposits.some(x => x.id === d.id && x.date === d.date && x.amount === d.amount)) { dup++; continue; }
+      pf.deposits.push(d); n++;
+    }
+    pfSave();
+    state.tab = "verdi"; try { localStorage.setItem("ar.tab", state.tab); } catch (x) { /* ignorer */ }
+    render();
+    flash(n ? `Registrert ${n} innskudd på til sammen ${money(r.deps.reduce((a, d) => a + d.amount, 0))}.${dup ? ` (${dup} var lagt inn fra før)` : ""}` : "Disse innskuddene var allerede registrert.", true);
+    return true;
+  }
   async function pasteBankCode() {
     let txt = "";
     try { txt = await navigator.clipboard.readText(); } catch (e) { openBankUpdate(); flash("Lim inn koden i feltet øverst – den lagres automatisk.", true); return; }
     const r = parseBankCode(txt);
+    if (r && r.deps.length && !Object.keys(r.funds).length) { applyDepositCode(r); return; }
     if (!r || !r.date) { openBankUpdate(); flash("Lim inn koden i feltet øverst – den lagres automatisk.", true); return; }
     const rows = Object.entries(r.funds).filter(([id]) => fundById(id)).map(([id, a]) => ({ id, value: a[0], cost: a[1], pend: a[2] })).filter(x => x.value > 0);
     if (!rows.length) { flash("Koden inneholdt ingen kjente fond."); return; }
