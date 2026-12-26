@@ -23,6 +23,8 @@ jobs:
         continue-on-error: true
       - run: python tools/lag_probe.py lag_probe.json
         continue-on-error: true
+      - run: python tools/outlook_probe.py outlook_probe.json
+        continue-on-error: true
       - run: pip install playwright && python -m playwright install --with-deps chromium && python tools/smoke.py smoke.json
         continue-on-error: true
       - run: |
@@ -34,7 +36,7 @@ jobs:
           git config user.email "aksjeradar-bot@users.noreply.github.com"
           git checkout --orphan kontroll
           git rm -rfq --cached . >/dev/null
-          for f in nav_probe.json published.json holdings_probe.json debug_stress.json site_funds.json site_funds_now.json lag_probe.json; do [ -f "$f" ] && git add -f "$f"; done
+          for f in nav_probe.json published.json holdings_probe.json debug_stress.json site_funds.json site_funds_now.json lag_probe.json outlook_probe.json; do [ -f "$f" ] && git add -f "$f"; done
           git add -f smoke.json smoke_*.png 2>/dev/null || true
           git commit -qm "Fondskontroll $(date -u +%F)"
           git push -fq origin kontroll
