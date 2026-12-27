@@ -55,49 +55,68 @@ def _r(x, d=4):
     return None if x is None else round(float(x), d)
 
 
-def _level(ix: dict, frames: dict, prev_end: str) -> dict:
-    """Nivå nå, dato og utvikling hittil i år for én indeks."""
-    s = _close(frames.get(ix["ticker"])) if ix.get("ticker") else None
-    if s is not None:
-        last = float(s.iloc[-1])
-        base = _at(s, prev_end)
-        return {"last": last, "last_date": s.index[-1].strftime("%Y-%m-%d"), "approx": False,
-                "ytd": (last / base - 1) if base else None}
-    if ix.get("ref_level") and ix.get("ref_date"):
-        for p in ix.get("proxy") or []:
-            ps = _close(frames.get(p))
-            if ps is None:
-                continue
-            ref = _at(ps, ix["ref_date"])
-            if not ref or ps.index[0] > pd.Timestamp(ix["ref_date"]):
-                continue
-            now = float(ps.iloc[-1])
-            last = float(ix["ref_level"]) * now / ref
-            if ix.get("prev_close"):
-                ytd = last / float(ix["prev_close"]) - 1
-            else:
-                base = _at(ps, prev_end)
-                ytd = (now / base - 1) if base else None
-            return {"last": last, "last_date": ps.index[-1].strftime("%Y-%m-%d"), "approx": True, "proxy": p, "ytd": ytd}
-    return {"last": None, "last_date": None, "approx": False, "ytd": None}
+def _level(ix: dict, frames: dict) -> dict:
+    """Nivå nå og dato for én indeks, pluss utviklingen hittil i år og i fjor.
+
+    «I år» er kalenderåret til siste kurs – ikke prognoseåret – så tallene stemmer også etter et årsskifte."""
+    empty = {"last": None, "last_date": None, "approx": False, "ytd": None}
+    ye = {int(k): float(v) for k, v in (ix.get("year_end") or {}).items()}   # kjente sluttnivåer per år (der serien er en stedfortreder)
+    src = _close(frames.get(ix["ticker"])) if ix.get("ticker") else None
+    approx, proxy = False, None
+    if src is not None:
+        last = float(src.iloc[-1])
+    else:
+        last = None
+        if ix.get("ref_level") and ix.get("ref_date"):
+            for p in ix.get("proxy") or []:
+                ps = _close(frames.get(p))
+                if ps is None or ps.index[0] > pd.Timestamp(ix["ref_date"]):
+                    continue
+                ref = _at(ps, ix["ref_date"])
+                if not ref:
+                    continue
+                src, approx, proxy = ps, True, p
+                last = float(ix["ref_level"]) * float(ps.iloc[-1]) / ref
+                break
+        if last is None:
+            return empty
+    now, year = float(src.iloc[-1]), int(src.index[-1].year)
+
+    def end(y: int) -> float | None:
+        """Indeksnivået ved utgangen av år y."""
+        if y in ye:
+            return ye[y]
+        day = f"{y}-12-31"
+        if src.index[0] > pd.Timestamp(day):
+            return None
+        v = _at(src, day)
+        return None if v is None else (last * v / now if approx else v)
+
+    b1, b2 = end(year - 1), end(year - 2)
+    out = {"last": last, "last_date": src.index[-1].strftime("%Y-%m-%d"), "approx": approx,
+           "ytd": (last / b1 - 1) if b1 else None, "ytd_year": year,
+           "prev": (b1 / b2 - 1) if (b1 and b2) else None, "base": b1}
+    if proxy:
+        out["proxy"] = proxy
+    return out
 
 
 def run_outlook(oc: dict, frames: dict, demo: bool = False) -> dict:
     """Bygger «outlook»-delen av funds.json."""
     year = int(oc.get("year") or pd.Timestamp.today().year + 1)
-    prev_end = f"{year - 2}-12-31"          # siste handelsdag før inneværende år → «hittil i år»
     indices, dates = [], []
     for ix in oc.get("indices") or []:
         rec = {k: ix[k] for k in ("id", "name", "short", "region", "primary", "note", "src", "funds", "as_of") if ix.get(k) is not None}
         tg = [dict(t) for t in (ix.get("targets") or []) if t.get("target")]
         vals = sorted(float(t["target"]) for t in tg)
         sv = ix.get("survey") or None
-        lv = _level(ix, frames, prev_end)
+        lv = _level(ix, frames)
         if demo and (vals or sv):            # demo: tilfeldige kurser → legg nivået et realistisk stykke under kursmålene
             med0 = float(sv["median"]) if sv else statistics.median(vals)
-            lv = {"last": med0 * 0.89, "last_date": lv.get("last_date"), "approx": lv.get("approx", False), "ytd": lv.get("ytd")}
+            lv = {**lv, "last": med0 * 0.89, "base": None}
         last = lv["last"]
-        rec.update(last=_r(last, 2), last_date=lv["last_date"], approx=bool(lv.get("approx")), ytd=_r(lv.get("ytd")))
+        rec.update(last=_r(last, 2), last_date=lv["last_date"], approx=bool(lv.get("approx")), ytd=_r(lv.get("ytd")),
+                   ytd_year=lv.get("ytd_year"), prev=_r(lv.get("prev")), base=_r(lv.get("base"), 2))
         if lv.get("proxy"):
             rec["proxy"] = lv["proxy"]
         if lv["last_date"]:

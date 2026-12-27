@@ -714,7 +714,7 @@ outlook:                          # «Markedsutsikter»-fanen: analysehusenes fo
       proxy: ["1306.T", "^N225"]       # appen får ikke TOPIX-nivået direkte: siste kjente sluttkurs flyttes med et børshandlet TOPIX-fond (eller Nikkei)
       ref_level: 3925.33
       ref_date: "2026-12-24"
-      prev_close: 3408.97
+      year_end: {2024: 2784.92, 2025: 3408.97}   # kjente sluttnivåer – gir riktig «hittil i år» og «i fjor» selv om nivået nå er anslått
       src: [ms_targets, jpm, topix_gs, overview, topix_close]
       note: "Den brede Tokyo-indeksen. Nivået nå er anslått ut fra sluttkursen 24. desember og kursutviklingen siden."
       funds:
