@@ -626,6 +626,356 @@ picks:                            # «Utvalgt»-fanen: særlig interessante fond
         - {title: "Nordnet – DNB Fund India N NOK", url: "https://www.nordnet.no/fond/liste/dnb-fund-india-n-nok-5a9bb8ae"}
         - {title: "IMF hever vekstanslaget for India til 7 % (The Hans India)", url: "https://www.thehansindia.com/business/india-7-china-45-imf-widens-growth-gap-1132272"}
 
+outlook:                          # «Markedsutsikter»-fanen: analysehusenes forventninger til neste år, og hvilke fond som dekker dem
+  enabled: true
+  year: 2027
+  # Kursmål, anbefalinger og sitater under er samlet inn for hånd fra kildene i `sources` og kontrollert på datoen i `checked`.
+  # Husene justerer kursmålene ofte – gå gjennom listen på nytt av og til. Indeksnivåene, «hittil i år» og avstanden opp til
+  # kursmålene regnes ut på nytt hver morgen (aksjeradar/outlook.py).
+  checked: "2026-12-27"
+  region_index: {USA: spx, Europa: stoxx600, Japan: topix, Fremvoksende: msci_em}   # hvilken indeks som representerer regionene i fondenes fordeling
+  summary:
+    - "Veksten i selskapenes inntjening ventes å bremse, men holde seg høy: analytikerne venter 16,4 % for S&P 500 i 2027, mot 34,3 % i 2026 (FactSet)."
+    - "Fremvoksende markeder har klart høyest ventet inntjeningsvekst. Europa har lavest – og er regionen analysehusene er mest uenige om."
+    - "Blant sektorene har helse bredest støtte hos strategene. Teknologi har høyest ventet inntjeningsvekst, mens inntjeningen i energi ventes å falle."
+    - "For Norge er oljeprisen nøkkelen: den ventes ned fra dagens nivå, og det demper inntjeningen på Oslo Børs. Kronekursen er analytikerne uenige om."
+    - "Kursmål bommer ofte, og flere hus kuttet sine bare uker etter at de ble satt. Les tallene som et bilde av forventningene – ikke som en fasit."
+  indices:
+    - id: spx
+      name: "S&P 500"
+      region: "USA"
+      ticker: "^GSPC"
+      primary: true
+      as_of: "2026-12-22"
+      src: [spx_list, reuters_spx, ubs_dec, jpm_cut]
+      note: "Kursmål for utgangen av 2027 fra 23 banker og analysehus. Goldman Sachs, Morgan Stanley og RBC oppgir mål 12 måneder frem."
+      funds:
+        - {cat: usa, name: "KLP AksjeUSA Indeks · DNB USA Indeks", note: "rene USA-indeksfond"}
+        - {id: klp_global, note: "72 % USA"}
+        - {id: storebrand_solutions, note: "55 % USA"}
+        - {id: dnb_teknologi, note: "84 % USA, bare teknologi"}
+      targets:
+        - {house: "Deutsche Bank", target: 9000}
+        - {house: "UBS Global Research", target: 8900}
+        - {house: "Fundstrat", target: 8900}
+        - {house: "Goldman Sachs", target: 8700, note: "12 måneder frem"}
+        - {house: "Morgan Stanley", target: 8700, note: "gjentatt 21. des."}
+        - {house: "Barclays", target: 8700}
+        - {house: "Oppenheimer", target: 8550}
+        - {house: "Yardeni Research", target: 8500}
+        - {house: "HSBC", target: 8500}
+        - {house: "Société Générale", target: 8500}
+        - {house: "Scotiabank", target: 8500}
+        - {house: "Seaport Research", target: 8400}
+        - {house: "Citigroup", target: 8300}
+        - {house: "Wells Fargo Investment Institute", target: 8300, note: "midt i intervallet 8 200–8 400"}
+        - {house: "Wells Fargo", target: 8200}
+        - {house: "Jefferies", target: 8200, note: "kuttet fra 9 000 14. des."}
+        - {house: "RBC", target: 8050, note: "12 måneder frem"}
+        - {house: "Ned Davis Research", target: 8000}
+        - {house: "Bank of America", target: 7800}
+        - {house: "J.P. Morgan", target: 7700, note: "kuttet fra 8 200 15. des."}
+        - {house: "UBS Global Wealth Management", target: 7700, note: "kuttet fra 8 200 18. des."}
+        - {house: "Stifel", target: 7000}
+        - {house: "Capital Economics", target: 6500}
+    - id: stoxx600
+      name: "STOXX Europe 600"
+      short: "STOXX 600"
+      region: "Europa"
+      ticker: "^STOXX"
+      primary: true
+      as_of: "2026-12-18"
+      src: [stoxx, stoxx_list, gs]
+      survey: {median: 707, n: 18, below: 2, by: "Bloombergs undersøkelse blant 18 strateger", date: "2026-12-18"}
+      note: "Medianen er fra Bloombergs undersøkelse 18. desember. Listen under viser de enkeltmålene som er offentlig kjent."
+      funds:
+        - {cat: europa, name: "KLP AksjeEuropa Indeks · DNB Europa Indeks", note: "rene Europa-indeksfond"}
+        - {id: storebrand_solutions, note: "28 % Europa"}
+        - {id: klp_global, note: "16 % Europa"}
+      targets:
+        - {house: "HSBC", target: 760}
+        - {house: "UBS", target: 750}
+        - {house: "Citigroup", target: 730}
+        - {house: "Société Générale", target: 720}
+        - {house: "Goldman Sachs", target: 700, note: "12 måneder fra 12. nov."}
+    - id: sx5e
+      name: "Euro Stoxx 50"
+      region: "Europa"
+      ticker: "^STOXX50E"
+      src: [ubs_dec, jpm]
+      note: "De 50 største selskapene i eurosonen."
+      targets:
+        - {house: "UBS Global Wealth Management", target: 7000}
+        - {house: "J.P. Morgan", target: 6800, note: "satt 7. des."}
+    - id: topix
+      name: "TOPIX"
+      region: "Japan"
+      primary: true
+      proxy: ["1306.T", "^N225"]       # appen får ikke TOPIX-nivået direkte: siste kjente sluttkurs flyttes med et børshandlet TOPIX-fond (eller Nikkei)
+      ref_level: 3925.33
+      ref_date: "2026-12-24"
+      prev_close: 3408.97
+      src: [ms_targets, jpm, topix_gs, overview, topix_close]
+      note: "Den brede Tokyo-indeksen. Nivået nå er anslått ut fra sluttkursen 24. desember og kursutviklingen siden."
+      funds:
+        - {name: "KLP AksjeAsia Indeks", note: "indeksfond for utviklede markeder i Asia og Oseania – Japan er største land"}
+        - {id: klp_global, note: "5 % Japan"}
+      targets:
+        - {house: "Morgan Stanley", target: 4800}
+        - {house: "J.P. Morgan", target: 4600}
+        - {house: "Goldman Sachs", target: 4500, note: "12 måneder fra 12. nov."}
+        - {house: "UBS Global Wealth Management", target: 4200}
+    - id: nikkei
+      name: "Nikkei 225"
+      region: "Japan"
+      ticker: "^N225"
+      src: [jpm]
+      targets:
+        - {house: "J.P. Morgan", target: 73000}
+    - id: msci_em
+      name: "MSCI Emerging Markets"
+      short: "MSCI EM"
+      region: "Fremvoksende markeder"
+      primary: true
+      proxy: ["EEM", "IEMG"]           # indeksnivået finnes ikke hos Yahoo: regnes fra et kjent nivå og et børshandlet fond som følger indeksen
+      ref_level: 1557.5
+      ref_date: "2026-11-13"
+      src: [jpm, ms_targets, overview]
+      note: "Nivået nå er et anslag: Morgan Stanleys mål på 1 760 var 13 % over indeksen i midten av november, og derfra er utviklingen i et børshandlet fond som følger indeksen brukt."
+      funds:
+        - {id: klp_em, note: "følger denne indeksen"}
+        - {id: storebrand_solutions, note: "8 % fremvoksende"}
+        - {pick: dnb_india, note: "bare India"}
+      targets:
+        - {house: "J.P. Morgan", target: 1800, note: "ca. +20 % da det ble satt 7. des."}
+        - {house: "UBS Global Wealth Management", target: 1770}
+        - {house: "Morgan Stanley", target: 1760, note: "+13 % da det ble satt i midten av nov."}
+    - id: sensex
+      name: "Sensex"
+      region: "India"
+      ticker: "^BSESN"
+      primary: true
+      src: [india_ms, india_nifty]
+      note: "Morgan Stanleys hovedscenario har 50 % sannsynlighet. Oppsidescenario: 105 000 (30 %). Nedsidescenario: 68 000 (20 %)."
+      funds:
+        - {pick: dnb_india, note: "rent India-fond"}
+        - {id: klp_em, note: "ca. 11 % India"}
+      targets:
+        - {house: "Morgan Stanley", target: 95000, note: "hovedscenario, desember 2027"}
+    - id: nifty
+      name: "Nifty 50"
+      region: "India"
+      ticker: "^NSEI"
+      src: [india_nifty]
+      targets:
+        - {house: "ICICI Securities", target: 30000, note: "i løpet av 2027"}
+        - {house: "Macquarie", target: 29000, note: "12 måneder frem"}
+        - {house: "CLSA", target: 28500, note: "desember 2027"}
+    - id: osebx
+      name: "Oslo Børs (hovedindeksen)"
+      short: "Hovedindeksen"
+      region: "Norge"
+      ticker: "OSEBX.OL"
+      primary: true
+      src: [fa_ose, nordea_fa]
+      note: "Ingen av de store analysehusene publiserer kursmål for hovedindeksen. Se «Norge og kronen» for hva som ventes."
+      funds:
+        - {id: gambak, note: "aktivt norsk fond"}
+        - {pick: nordea_norge_verdi, note: "aktivt norsk verdifond"}
+        - {cat: norge, name: "KLP AksjeNorge Indeks · DNB Norge Indeks", note: "indeksfond"}
+      targets: []
+  earnings:                       # ventet vekst i inntjening per aksje
+    src: [gs]
+    by: "Goldman Sachs (12. nov.)"
+    rows:                         # samme kilde for alle regioner, så tallene kan sammenlignes. y0 = 2026, y1 = 2027 (prosent)
+      - {region: "Fremvoksende markeder", index: "MSCI EM", y0: 66, y1: 26}
+      - {region: "Asia utenom Japan", index: "MSCI Asia ex Japan", y0: 74, y1: 26}
+      - {region: "USA", index: "S&P 500", y0: 36, y1: 11}
+      - {region: "Japan", index: "TOPIX", y0: 24, y1: 9}
+      - {region: "Europa", index: "STOXX 600", y0: 18, y1: 7}
+    spx:                          # husene er uenige om hvor mye inntjeningen i S&P 500 vokser i 2027
+      - {house: "FactSet (summen av selskapsanslagene)", v: 16.4, src: factset_1218}
+      - {house: "UBS", v: 15, src: ubs_dec}
+      - {house: "Morgan Stanley", v: 13.8, src: overview}
+      - {house: "J.P. Morgan", v: 13, src: jpm_cut}
+      - {house: "Goldman Sachs", v: 11, src: gs}
+    notes:
+      - {t: "Globalt venter analytikerne rundt 18 % inntjeningsvekst i 2027, etter nær 40 % i 2026. Den historiske medianen er rundt 7 % – og Nordea venter at anslagene kuttes noe.", src: [nordea_hv, nordea_se]}
+      - {t: "Veksten er smal: uten NVIDIA og Micron faller ventet vekst i S&P 500 fra 16,4 % til 9,5 %. Åtte av elleve sektorer ventes å øke inntjeningen, tre å redusere den.", src: [factset_1218]}
+      - {t: "UBS venter rundt 15 % i eurosonen og 20 % i Asia utenom Japan – klart mer enn Goldman Sachs for Europa. Citigroup venter 10 % for STOXX 600.", src: [ubs_dec, stoxx]}
+      - {t: "S&P 500 prises til 16,9 ganger ventet inntjening, under snittet for de siste fem (19,7) og ti årene (19,1).", src: [factset_1218]}
+  views:                          # husenes vekting av regionene: 1 = overvekt/foretrukket, 0 = nøytral, -1 = undervekt
+    regions: ["USA", "Europa", "Japan", "Fremvoksende", "Norge"]
+    houses:
+      - {id: gs, name: "Goldman Sachs", short: "Goldman", date: "2026-11-12", src: gs, v: {USA: 1, Europa: -1, Japan: 1, Fremvoksende: 0}}
+      - {id: ms, name: "Morgan Stanley", short: "M. Stanley", date: "2026-11-16", src: ms_targets, v: {USA: 1, Europa: 1, Japan: 1, Fremvoksende: 0}}
+      - {id: ubs, name: "UBS", short: "UBS", date: "2026-12-18", src: ubs_dec, v: {USA: 0, Europa: 1, Japan: 0, Fremvoksende: 0}}
+      - {id: nordea, name: "Nordea", short: "Nordea", date: "2026-12-01", src: nordea_hv, v: {Europa: -1, Fremvoksende: 1, Norge: 0}}
+    notes:
+      - "Morgan Stanley har løftet aksjer til maksimal overvekt. UBS har gått andre veien og satt globale aksjer til nøytral, med eurosonen som foretrukket region."
+      - "Europa deler husene: Morgan Stanley og UBS er positive, Goldman Sachs og Nordea undervekter."
+      - "Fremvoksende markeder har høyest ventet vekst, men bare Nordea overvekter. UBS peker på at også disse markedene er tungt eksponert mot KI."
+  scenarios:                      # Nordeas scenarier for aksjemarkedet de neste 12 månedene
+    by: "Nordea (1. des.)"
+    src: [nordea_se]
+    rows:
+      - {name: "Hovedscenario", p: 65, ret: "+10 til +20 %"}
+      - {name: "Positivt", p: 15, ret: "+20 til +30 %"}
+      - {name: "Negativt", p: 20, ret: "−10 til −20 %"}
+  sector_houses:                  # hvem sektorvurderingene kommer fra
+    - {id: schwab, name: "Schwab", date: "2026-11-30", src: schwab, note: "6–12 måneders sikt"}
+    - {id: ubs, name: "UBS", date: "2026-12-18", src: ubs_dec}
+    - {id: gs, name: "Goldman Sachs", date: "2026-11-12", src: gs}
+    - {id: jpm, name: "J.P. Morgan", date: "2026-12-07", src: jpm}
+    - {id: nordea, name: "Nordea", date: "2026-12-01", src: nordea_hv}
+  sectors:                        # views: 2 = mest foretrukket, 1 = positiv, 0 = nøytral, -1 = negativ, -2 = minst foretrukket. id = samme som i market.sectors
+    - id: health
+      name: "Helse"
+      key: healthcare
+      views: {schwab: 2, ubs: 1, gs: 1, jpm: 1}
+      facts: "Ventet inntjeningsvekst 22,4 % i 2027 – nest høyest av de elleve sektorene (FactSet). Mindre avhengig av KI-investeringene, og regnes som mer robust hvis veksten bremser."
+      src: [schwab, ubs_dec, gs, jpm]
+      funds:
+        - {pick: dnb_health, note: "aktivt globalt helsefond"}
+    - id: tech
+      name: "Teknologi"
+      key: technology
+      views: {schwab: 0, gs: 1, jpm: 1, nordea: 1}
+      facts: "Høyest ventet inntjeningsvekst i 2027 og størst avstand opp til analytikernes kursmål for enkeltselskapene (+34 % per 17. des., FactSet). Mest utsatt hvis KI-investeringene skuffer – UBS anbefaler å holde seg til de finansielt sterkeste selskapene."
+      src: [factset_1218, schwab, gs, jpm, nordea_hv, ubs_dec]
+      funds:
+        - {id: dnb_teknologi, note: "aktivt teknologifond"}
+    - id: fin
+      name: "Finans"
+      key: financial_services
+      views: {schwab: 1, jpm: 1, nordea: 1}
+      facts: "Nest lavest prising i S&P 500 (P/E 14,0 mot 16,9 for hele indeksen, FactSet). Bankene tjener på at rentene holder seg høye."
+      src: [schwab, jpm, nordea_hv, factset_1218]
+      funds:
+        - {name: "DNB Finans", note: "aktivt globalt finansfond, 1,15 % i året"}
+    - id: ind
+      name: "Industri"
+      key: industrials
+      views: {schwab: 1, ubs: 1}
+      facts: "Drar nytte av utbygging av datasentre og kraftnett, automatisering og økte forsvarsbudsjetter."
+      src: [schwab, ubs_dec]
+      funds: []
+      cover_note: "Ingen rene industrifond blant de vanlige norske fondene – sektoren dekkes av de brede indeksfondene."
+    - id: energy
+      name: "Energi"
+      key: energy
+      views: {schwab: 1, gs: -1}
+      facts: "Inntjeningen ventes å falle mest av alle sektorer i 2027 (FactSet) – oljeprisen ventes ned. Lavest prising (P/E 11,6). Schwab er positiv på 6–12 måneders sikt, Goldman Sachs undervekter. Veier tungt på Oslo Børs."
+      src: [factset_1218, schwab, gs]
+      funds: []
+    - id: mat
+      name: "Råvarer og materialer"
+      key: basic_materials
+      views: {schwab: 0}
+      facts: "Inntjeningsveksten ventes å avta til 12,8 % i 2027, fra 35,9 % i 2026 (FactSet). Schwab nedgraderte sektoren til nøytral i desember."
+      src: [schwab]
+      funds: []
+    - id: stap
+      name: "Dagligvarer (defensive)"
+      key: consumer_defensive
+      views: {schwab: 0, nordea: -1}
+      facts: "Færrest kjøpsanbefalinger (47 %) og minst avstand opp til analytikernes kursmål (+12,5 %), samtidig som prisingen er nest høyest (P/E 22,6, FactSet)."
+      src: [factset_1218, schwab, nordea_hv]
+      funds: []
+    - id: comm
+      name: "Kommunikasjon og medier"
+      key: communication_services
+      views: {schwab: -1}
+      facts: "Flest kjøpsanbefalinger (72 %) og nest størst avstand opp til kursmålene (+29 %, FactSet). Schwab er likevel negativ: store investeringer med usikker avkastning."
+      src: [factset_1218, schwab]
+      funds:
+        - {id: dnb_teknologi, note: "investerer også i medier og telekom"}
+    - id: util
+      name: "Kraft og forsyning"
+      key: utilities
+      views: {schwab: -1}
+      facts: "Schwab er negativ etter sterk kursoppgang og høy prising. Goldman Sachs liker derimot forsyning og telekom i Europa som defensive valg."
+      src: [schwab, gs]
+      funds:
+        - {pick: storebrand_renewable, note: "fornybar energi"}
+    - id: cycl
+      name: "Forbruksvarer (sykliske)"
+      key: consumer_cyclical
+      views: {schwab: -2}
+      facts: "Høyest prising av alle sektorer (P/E 24,2, FactSet). Blant sektorene Schwab liker minst."
+      src: [schwab, factset_1218]
+      funds: []
+    - id: re
+      name: "Eiendom"
+      key: realestate
+      views: {schwab: -2}
+      facts: "Nest minst avstand opp til analytikernes kursmål (+13,2 %, FactSet). Rentefølsom, og blant sektorene Schwab liker minst."
+      src: [schwab, factset_1218]
+      funds: []
+  norway:
+    policy_rate: 4.5
+    notes:
+      - {t: "Oslo Børs har gått klart bedre enn verdensindeksen i 2026, i stor grad på grunn av høy oljepris. Hovedindeksen prises til 11,5 ganger ventet inntjening – moderat historisk sett (Finansavisen 20. des.).", src: [odin, fa_ose]}
+      - {t: "Inntjeningsanslagene for Oslo Børs bygger på en oljepris rundt 85 dollar i 2027 og 75 dollar i 2028 (Finansavisen). De store bankene venter enda lavere. Lavere oljepris betyr lavere inntjening i energiselskapene, som veier tungt på Oslo Børs.", src: [fa_ose, gs, jpm]}
+      - {t: "Nordea vekter norske aksjer nøytralt for 2027. Ingen av de store husene publiserer kursmål for hovedindeksen.", src: [nordea_fa]}
+      - {t: "Norges Bank holdt styringsrenten på 4,5 % 16. desember. Prognosen viser en rente litt over dagens nivå en periode før den gradvis går ned, og prisveksten ventes først nede på 2 % i 2029.", src: [nb]}
+  oil:                            # prognoser for Brent-olje (dollar per fat)
+    - {house: "Goldman Sachs", v: 78, when: "utgangen av 2027", src: gs}
+    - {house: "UBS", v: 80, when: "utgangen av 2027", src: overview}
+    - {house: "Morgan Stanley", v: 75, when: "4. kvartal 2027", src: ms}
+    - {house: "J.P. Morgan", v: 72, when: "snitt for 2027", src: jpm}
+  fx:                             # valutaprognoser
+    - {pair: EURNOK, house: "Nordea Markets", v: 10.25, when: "i løpet av 2027", date: "2026-12-09", src: nordea_mkt}
+    - {pair: EURNOK, house: "Commerzbank", v: 11.00, when: "sent i 2027–2028", date: "2026-11-19", src: commerz}
+    - {pair: EURUSD, house: "UBS", v: 1.16, when: "desember 2027", date: "2026-11-18", src: overview}
+    - {pair: EURUSD, house: "J.P. Morgan", v: 1.05, when: "desember 2027", date: "2026-12-07", src: jpm}
+  longterm:
+    - {t: "DNB (januar 2026): aksjer ventes å gi 7,25 % i året de neste 8–10 årene. Skuffer KI, rundt 3 %. Blir KI en teknologisk revolusjon, rundt 12 %. Pengemarked: 3,5 %.", src: [dnb_lt]}
+    - {t: "Vanguard (15. desember 2026): amerikanske aksjer 5–7 % i året de neste ti årene – opp fra 3,9–5,9 % ved inngangen til 2026. Verdiaksjer 6,8–8,8 %, vekstaksjer 4,7–6,7 %. Tallene er før inflasjon og i dollar.", src: [vanguard]}
+  track:                          # hvor godt treffer analytikerne? (FactSet)
+    bottomup: {target: 9006.76, date: "2026-12-17", src: factset_1218}     # summen av analytikernes kursmål for selskapene i S&P 500, utgangen av 2027
+    bottomup_prev: {target: 8016.78, date: "2025-12-31", src: factset_1211}  # tilsvarende mål for utgangen av 2026, satt ved inngangen til året
+    notes:
+      - {t: "De siste 20 årene (2006–2025) har summen av analytikernes kursmål ved inngangen til året i snitt ligget 5,4 % over der S&P 500 faktisk endte. Målet var for høyt i 10 av årene og for lavt i 10.", src: [factset_1211]}
+      - {t: "Anslagene for inntjening per aksje ett år frem har i snitt vært 5,9 % for høye (2001–2025). Uten kriseårene 2001, 2008, 2009 og 2020 er avviket bare 0,6 %.", src: [factset_1204]}
+      - {t: "Kursmålene flytter seg med markedet: Reuters' snitt for S&P 500 falt fra 8 591 (1. des.) til 8 416 (15. des.). J.P. Morgan kuttet sitt mål 20 dager etter at det ble satt, og Jefferies og UBS Global Wealth Management kuttet sine samme uke.", src: [reuters_spx, jpm_cut, spx_list]}
+  risks:
+    - {t: "Renter: Den amerikanske sentralbanken hevet renten til 4,00–4,25 % 9. desember, og J.P. Morgan venter 4,50–4,75 % i løpet av våren. Strammere pengepolitikk og usikker finansiering av KI-utbyggingen var grunnene J.P. Morgan oppga for å kutte kursmålet.", src: [overview, jpm, jpm_cut]}
+    - {t: "KI-investeringene: tvil om hvem som skal finansiere utbyggingen, og om den gir nok inntekter. De ti største selskapene utgjør rundt 40 % av S&P 500, så skuffelser hos noen få slår hardt ut.", src: [ubs_dec]}
+    - {t: "Høye forventninger: rundt 18 % global inntjeningsvekst er ventet, mot en historisk median på rundt 7 %. Skuffer inntjeningen, er det lite å gå på.", src: [nordea_hv]}
+    - {t: "Geopolitikk og energi: krigene i Midtøsten og Ukraina, og valg i Europa i 2027 – blant annet presidentvalget i Frankrike.", src: [ms]}
+    - {t: "De mest negative: Stifel venter 7 000 og Capital Economics 6 500 for S&P 500, altså fall. Nordea setter 20 % sannsynlighet på et fall på 10–20 % det neste året.", src: [spx_list, nordea_se]}
+  sources:
+    spx_list: {name: "aktiencheck.de", title: "S&P 500 Forecast 2027: 23 Price Targets", date: "2026-12-22", url: "https://aktiencheck.de/en/artikel/sp-500-prognose-2027-22-12-2026"}
+    reuters_spx: {name: "Reuters (via Yahoo Finance)", title: "Factbox: Major brokerages expect S&P 500 index to extend gains in 2027", date: "2026-12-15", url: "https://finance.yahoo.com/markets/world-indices/articles/factbox-major-brokerages-expect-p-093505993.html"}
+    jpm_cut: {name: "CNBC", title: "JPMorgan, Jefferies cut their 2027 S&P 500 targets", date: "2026-12-15", url: "https://www.cnbc.com/2026/12/15/jpmorgan-jefferies-sp-500-target-cuts.html"}
+    ubs_dec: {name: "UBS", title: "Refocus equity exposure", date: "2026-12-18", url: "https://www.ubs.com/us/en/wealth-management/insights/market-news/article.4146439.html"}
+    jpm: {name: "J.P. Morgan Global Research", title: "2027 Market Outlook", date: "2026-12-07", url: "https://www.jpmorgan.com/insights/research/market-outlook"}
+    gs: {name: "aktiencheck.de", title: "Goldman Sachs' utsikter for 2027 (rapport 12. nov.)", date: "2026-12-22", url: "https://aktiencheck.de/en/artikel/goldman-sachs-ausblick-2027"}
+    ms: {name: "Morgan Stanley", title: "2027 Global Investment Outlook: The Year to Embrace Risk", date: "2026-11-18", url: "https://www.morganstanley.com/insights/articles/stock-market-investment-outlook-2027"}
+    ms_targets: {name: "Tiger Brokers", title: "Morgan Stanley Raises Global Equities to Maximum Overweight", date: "2026-11-16", url: "https://www.itiger.com/news/1103948312"}
+    overview: {name: "Poland Insight", title: "2027 Investment Outlook: Global Banks Expect Further Gains", date: "2026-12-10", url: "https://polandinsight.com/2027-investment-outlook-global-banks-42592/"}
+    stoxx: {name: "Seeking Alpha (via TradingView)", title: "Stoxx Europe 600 seen at 707 at end-2027 in Bloomberg poll", date: "2026-12-18", url: "https://www.tradingview.com/news/seekingalpha:8cced89d0094b:0-stoxx-europe-600-seen-at-707-at-end-2027-in-bloomberg-poll/"}
+    stoxx_list: {name: "Admiral Markets", title: "European Stocks Forecast 2027: STOXX 600 Bank Targets", date: "2026-12-23", url: "https://admiralmarkets.com/analytics/traders-blog/european-stocks-forecast-2027-stoxx-600-bank-targets"}
+    topix_gs: {name: "TechFlow (via AiCoin)", title: "Goldman Sachs Releases 2027 Global Macro Outlook", date: "2026-11-16", url: "https://www.aicoin.com/en/news-flash/3193698"}
+    topix_close: {name: "Reuters (via Newsweek Japan)", title: "Tokyo-børsen 24. desember: TOPIX 3 925,33", date: "2026-12-24", url: "https://www.newsweekjapan.jp/articles/-/344411"}
+    india_ms: {name: "Business Today", title: "Morgan Stanley sees Sensex rising 16% by Dec 2027", date: "2026-11-16", url: "https://www.businesstoday.in/markets/stocks/story/morgan-stanley-sees-sensex-rising-16-by-dec-2027-heres-why-567652-2026-11-16"}
+    india_nifty: {name: "International Business Times", title: "Sensex Stocks to Watch in 2027", date: "2026-12-19", url: "https://www.ibtimes.com.au/india-stock-picks-brokerage-outlook-2027-1881006"}
+    factset_1218: {name: "FactSet", title: "Earnings Insight: S&P 500 CY 2027 Earnings Preview", date: "2026-12-18", url: "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121826A.pdf"}
+    factset_1211: {name: "FactSet", title: "Earnings Insight: Where do analysts believe the S&P 500 will close 2027?", date: "2026-12-11", url: "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf"}
+    factset_1204: {name: "FactSet", title: "Earnings Insight: Are analysts overestimating S&P 500 EPS for 2027?", date: "2026-12-04", url: "https://go.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_120426.pdf"}
+    schwab: {name: "Charles Schwab", title: "Sector Views: Monthly Stock Sector Outlook", date: "2026-12-04", url: "https://www.schwab.com/learn/story/sector-views"}
+    nordea_hv: {name: "Nordea", title: "House View desember 2026: Investeringsutsikter for 2027", date: "2026-12-01", url: "https://www.nordea.no/Images/152-589151/House%20View%20Desember%202026.pdf"}
+    nordea_fa: {name: "Finansavisen", title: "Nordea trosser teknologifrykten: Ser betydelig oppside", date: "2026-11-30", url: "https://www.finansavisen.no/finans/2026/11/30/8399677/nordea-trosser-teknologifrykten-ser-betydelig-oppside"}
+    nordea_se: {name: "Börskollen", title: "Nordea: Så mycket kan börsen stiga det kommande året", date: "2026-12-01", url: "https://www.borskollen.se/nyheter/27/nordea-sa-mycket-kan-borsen-stiga-det-kommande-aret"}
+    nordea_mkt: {name: "Nordea Markets", title: "Rates, currencies and equities: Our outlook for 2027", date: "2026-12-09", url: "https://www.nordea.com/en/news/rates-currencies-and-equities-our-outlook-for-2027"}
+    commerz: {name: "FXStreet", title: "Norwegian Krone: Oil-driven strength with limited upside – Commerzbank", date: "2026-11-19", url: "https://www.fxstreet.com/news/norwegian-krone-oil-driven-strength-with-limited-upside-commerzbank-202611191448"}
+    nb: {name: "Norges Bank", title: "Styringsrenten holdes uendret på 4,5 prosent", date: "2026-12-17", url: "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-17-rente/"}
+    fa_ose: {name: "Finansavisen", title: "Utsiktene for Oslo Børs i 2027", date: "2026-12-20", url: "https://www.finansavisen.no/finans/2026/12/20/8404828/utsiktene-for-oslo-bors-i-2027", note: "bare utdrag lest"}
+    vanguard: {name: "Vanguard", title: "Vanguard Capital Markets Model forecasts", date: "2026-12-15", url: "https://corporate.vanguard.com/vcmm"}
+    odin: {name: "ODIN Forvaltning", title: "Oslo Børs – oljesmurt børs til nye høyder", date: "2026-10-01", url: "https://odinfond.no/markedsrapport/oslo-bors-oljesmurt-bors-til-nye-hoyder/"}
+    dnb_lt: {name: "DNB", title: "Avkastningsforventninger de neste 8–10 årene", date: "2026-01-20", url: "https://www.dnb.no/dnbnyheter/no/bors-og-marked/avkastningsforventninger-de-neste-8-10-aarene"}
+
 gurus:                            # kjente investorer – porteføljer fra SEC EDGAR (13F). Fanen er fjernet fra appen; sett enabled: true for å hente igjen
   enabled: false
   refresh_days: 1                 # sjekk daglig om det er kommet ny 13F (selve rapportene kommer kvartalsvis)

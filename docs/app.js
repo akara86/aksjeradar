@@ -6,7 +6,7 @@
   const $ = (sel, el) => (el || document).querySelector(sel);
   const PREVIEW = !!window.__PREVIEW__;
 
-  const TABS = [["idag", "I dag"], ["verdi", "Verdi"], ["marked", "Marked"], ["utvalgt", "Utvalgt"], ["fond", "Fond"], ["mer", "Mer"]];
+  const TABS = [["idag", "I dag"], ["verdi", "Verdi"], ["marked", "Marked"], ["utsikter", "Markedsutsikter"], ["utvalgt", "Utvalgt"], ["fond", "Fond"], ["mer", "Mer"]];
   const state = { data: null, tab: "idag", error: null };
   try { state.tab = localStorage.getItem("ar.tab") || state.tab; } catch (e) { /* lagring utilgjengelig – ignorer */ }
   if (!TABS.some(t => t[0] === state.tab)) state.tab = "idag";
@@ -59,6 +59,7 @@
     verdi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
     fond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     marked: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>',
+    utsikter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="15.5" r="4"/><circle cx="17.5" cy="15.5" r="4"/><path d="M10.5 15.5h3M6 11.6 8 5h2.2l.8 3M18 11.6 16 5h-2.2l-.8 3"/></svg>',
     utvalgt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3z"/></svg>',
     mer: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
   };
@@ -1469,6 +1470,306 @@
     return html;
   }
 
+  // ---------- fane: Markedsutsikter (analysehusenes forventninger til neste år, og fond som dekker dem) ----------
+  // Kursmål og vurderinger er samlet inn for hånd (config.yaml → outlook) og datert; nivåer og avstand til målene regnes ut hver morgen.
+  const outlookData = () => (state.data && state.data.funds && state.data.funds.outlook) || null;
+  const UMODES = [["markeder", "Markeder"], ["sektorer", "Sektorer"], ["fond", "Fond"], ["om", "Om tallene"]];
+  let umode = "markeder";
+  try { umode = localStorage.getItem("ar.umode") || umode; } catch (e) { /* ignorer */ }
+  if (!UMODES.some(m => m[0] === umode)) umode = "markeder";
+  const olIx = id => ((outlookData() || {}).indices || []).find(x => x.id === id) || null;
+  const lvl = x => (isNum(x) ? num(x, Math.abs(x) < 100 ? 2 : 0) : "–");
+  const ca = ix => (ix && ix.approx ? "ca." + nbsp : "");
+  const caS = ix => (ix && ix.approx ? `<small class="ol-ca">ca.</small>` : "");
+  const OL_REGKEY = { "Fremvoksende markeder": "Fremvoksende" };     // navn i fanen → nøkkel i fondenes regionsfordeling
+  const olRegKey = r => OL_REGKEY[r] || r;
+  function olSrc(ids) {
+    const S = (outlookData() || {}).sources || {}, seen = {};
+    const a = (Array.isArray(ids) ? ids : ids ? [ids] : []).map(id => S[id]).filter(s => s && !seen[s.name] && (seen[s.name] = 1))
+      .map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`);
+    return a.length ? `<span class="ol-src">Kilde: ${a.join(" · ")}</span>` : "";
+  }
+  function olFund(fd) {
+    const f = fundById(fd.id || fd.pick || fd.cat);
+    const name = fd.name || (f && f.name) || "";
+    if (!name) return "";
+    const own = !!(fd.id && f && f.owned), pick = !!(fd.pick && f);
+    const attr = pick ? ` data-pickinfo="${esc(fd.pick)}"` : f ? ` data-fundinfo="${esc(f.id)}"` : "";
+    const tag = attr ? "button" : "span";
+    return `<${tag} class="ol-fund${own ? " own" : ""}"${attr}><span class="ol-fn"><b>${esc(name)}</b>${own ? `<span class="vb own">Du eier</span>` : pick ? `<span class="vb v-hold">Utvalgt</span>` : ""}</span>${fd.note ? `<small>${esc(fd.note)}</small>` : ""}</${tag}>`;
+  }
+  const olFunds = list => (list && list.length ? `<div class="ol-funds">${list.map(olFund).join("")}</div>` : "");
+  // Hvor mye av porteføljen ligger i hver region og sektor (bruker verdiene som er registrert på denne enheten)
+  function olExposure() {
+    const ests = estimates(), tot = ests.reduce((a, x) => a + x.e.now, 0);
+    if (!ests.length || !tot) return null;
+    const reg = {}, sec = {}, w = {}; let secCov = 0, nok = 0;
+    ests.forEach(({ h, e }) => {
+      const sh = e.now / tot; w[h.id] = (w[h.id] || 0) + sh;
+      if ((e.f.exposure || {}).currency === "NOK" || e.f.fx_relevant === false || e.f.hedged) nok += sh;
+      const r = fundRegions(e.f);
+      if (r) for (const [k, v] of Object.entries(r)) reg[k] = (reg[k] || 0) + sh * v;
+      const hs = e.f.holdings && e.f.holdings.sectors;
+      if (hs) { const sum = Object.values(hs).reduce((a, v) => a + v, 0) || 1; secCov += sh; for (const [k, v] of Object.entries(hs)) sec[k] = (sec[k] || 0) + sh * v / sum; }
+    });
+    if (secCov > 0) for (const k of Object.keys(sec)) sec[k] /= secCov;
+    return { reg, sec, w, secCov, fxShare: 1 - nok };
+  }
+  // Regnestykke: fondets regionsvekter × avstanden opp til median-kursmålet for hver region
+  function olFundScenario(f, o) {
+    const r = fundRegions(f); if (!r) return { v: null, cov: 0 };
+    let cov = 0, sum = 0;
+    for (const [k, wt] of Object.entries(r)) { const ix = olIx((o.region_index || {})[k]); if (ix && isNum(ix.up_median)) { cov += wt; sum += wt * ix.up_median; } }
+    return cov >= 0.5 ? { v: sum / cov, cov } : { v: null, cov };
+  }
+  const OL_MIN = -0.15, OL_MAX = 0.30;
+  const olX = v => (Math.min(OL_MAX, Math.max(OL_MIN, v)) - OL_MIN) / (OL_MAX - OL_MIN) * 100;
+  function olAxis(ix) {
+    if (!isNum(ix.up_median)) return "";
+    const ups = (ix.targets || []).map(t => t.upside).filter(isNum);
+    const lo = isNum(ix.up_low) ? ix.up_low : ups.length ? Math.min.apply(null, ups.concat([ix.up_median])) : ix.up_median;
+    const hi = isNum(ix.up_high) ? Math.max(ix.up_high, ix.up_median) : ix.up_median;
+    const a = olX(lo), b = olX(hi);
+    return `<span class="ol-axis"><i class="band" style="left:${a.toFixed(1)}%;width:${Math.max(1.5, b - a).toFixed(1)}%"></i><i class="z" style="left:${olX(0).toFixed(1)}%"></i><i class="med ${sign(ix.up_median)}" style="left:${olX(ix.up_median).toFixed(1)}%"></i></span>`;
+  }
+  function olRow(ix) {
+    const has = isNum(ix.up_median);
+    const one = has && ix.n === 1 && (ix.targets || []).length === 1;
+    const sub = one ? `${esc(ix.short || ix.name)} · ${esc(ix.targets[0].house)}: ${lvl(ix.median)}` : has ? `${esc(ix.short || ix.name)} · ${ix.n} hus · median ${lvl(ix.median)}` : `${esc(ix.short || ix.name)} · ingen publiserte kursmål`;
+    const span = has && isNum(ix.up_low) && isNum(ix.up_high) && ix.n > 1 ? `spenn ${pct(ix.up_low, true, 0)} til ${pct(ix.up_high, true, 0)}` : has && ix.survey && isNum(ix.up_high) ? `høyeste kjente ${pct(ix.up_high, true, 0)}` : "";
+    return `<button class="ol-row" data-olinfo="${esc(ix.id)}">
+      <span class="ol-top"><span class="ol-name"><b>${esc(ix.region)}</b><small>${sub}</small></span>
+        <span class="ol-up mono ${has ? sign(ix.up_median) : "muted"}">${has ? caS(ix) + pct(ix.up_median) : "–"}</span></span>
+      ${olAxis(ix)}
+      <span class="ol-sub"><span>${isNum(ix.ytd) ? `Hittil i ${(outlookData().year || 0) - 1}: <b class="mono ${sign(ix.ytd)}">${ca(ix)}${pct(ix.ytd)}</b>` : ""}</span><span>${span}</span></span>
+    </button>`;
+  }
+  function olViewCell(v) {
+    return v == null ? `<span class="ol-v z">–</span>` : v > 0 ? `<span class="ol-v p" title="Overvekt">▲</span>` : v < 0 ? `<span class="ol-v n" title="Undervekt">▼</span>` : `<span class="ol-v z" title="Nøytral">●</span>`;
+  }
+  function olMarkeder(o) {
+    const yr = o.year, prim = (o.indices || []).filter(x => x.primary);
+    const ranked = prim.filter(x => isNum(x.up_median)).sort((a, b) => b.up_median - a.up_median);
+    const rest = prim.filter(x => !isNum(x.up_median));
+    const spx = olIx("spx"), lead = [];
+    if (spx && isNum(spx.up_median)) lead.push(`Analysehusene venter oppgang i ${yr}: median-kursmålet for S&P 500 er <b>${lvl(spx.median)}</b> (${spx.n} hus) – <b>${pct(spx.up_median)}</b> fra dagens nivå.${spx.n_below ? ` ${spx.n_below} av ${spx.n} venter at indeksen ender lavere enn i dag.` : ""}`);
+    if (ranked.length >= 3) { const a = ranked[0], b = ranked[1], z = ranked[ranked.length - 1]; lead.push(`Størst avstand opp til kursmålene: ${esc(a.region)} (${ca(a)}${pct(a.up_median, true, 0)}) og ${esc(b.region)} (${ca(b)}${pct(b.up_median, true, 0)}). Minst: ${esc(z.region)} (${ca(z)}${pct(z.up_median, true, 0)}).`); }
+    let html = `<div class="card mk-head"><div class="badges"><span class="vb big v-buy">Kort fortalt</span><span class="muted" style="font-size:12.5px">nivåer per ${fmtDate(o.as_of)}</span></div>
+      <ul class="reasons ol-lead">${lead.map(t => `<li>${t}</li>`).concat((o.summary || []).map(t => `<li>${esc(t)}</li>`)).join("")}</ul></div>`;
+    // Avstand opp til kursmålene
+    html += `<div class="section">${sectionHead("Hvor mye oppgang venter analytikerne?")}<p class="hint">Avstand fra dagens indeksnivå til median-kursmålet for utgangen av ${yr}. Feltet viser spennet mellom husene, streken medianen. Trykk på en rad for å se alle kursmålene.</p>
+      <div class="ol-list"><div class="ol-axis-h"><span style="left:0">−15 %</span><span style="left:${olX(0).toFixed(1)}%">i dag</span><span style="left:${olX(0.15).toFixed(1)}%">+15 %</span><span style="left:100%">+30 %</span></div>
+      ${ranked.concat(rest).map(olRow).join("")}</div>
+      <p class="ol-foot">Kursmålene gjelder indeksene i lokal valuta, uten utbytte, kostnader og kronekurs. «ca.» betyr at indeksnivået er anslått.</p></div>`;
+    // Inntjeningsvekst
+    const E = o.earnings || {}, er = E.rows || [], emax = Math.max.apply(null, er.map(r => r.y1).concat([1]));
+    if (er.length) {
+      html += `<div class="section">${sectionHead("Ventet inntjeningsvekst " + yr)}<p class="hint">Hvor mye selskapenes overskudd per aksje ventes å vokse. Over tid er det inntjeningen som driver kursene.</p>
+        <div class="card" style="margin-top:0"><div class="dist">${er.map(r => `<div class="drow"><span class="dl">${esc(r.region)}<small>${esc(r.index)}</small></span><span class="db"><i style="width:${Math.max(2, r.y1 / emax * 100).toFixed(1)}%"></i></span><span class="dv mono">+${num(r.y1, 0)}${nbsp}%<small>${yr - 1}: +${num(r.y0, 0)}${nbsp}%</small></span></div>`).join("")}</div>
+        <p class="ol-foot">Anslag fra ${esc(E.by || "")} – samme kilde for alle regionene, så tallene kan sammenlignes.${olSrc(E.src)}</p>
+        ${(E.spx || []).length ? `<h3 style="margin-top:14px">S&P 500 i ${yr} – husene er uenige</h3><div class="chips">${E.spx.map(x => `<span class="chip"><b class="mono">+${num(x.v, x.v % 1 ? 1 : 0)}${nbsp}%</b> ${esc(x.house)}</span>`).join("")}</div>` : ""}
+        ${(E.notes || []).length ? `<ul class="reasons ol-notes">${E.notes.map(n => `<li>${esc(n.t)}${olSrc(n.src)}</li>`).join("")}</ul>` : ""}</div></div>`;
+    }
+    // Husenes syn på regionene
+    const V = o.views || {}, VH = V.houses || [];
+    if (VH.length) {
+      html += `<div class="section">${sectionHead("Hva mener husene om regionene?")}<div class="card" style="margin-top:0;padding:8px 6px 12px">
+        <table class="heat plain ol-views"><thead><tr><th></th>${VH.map(h => `<th>${esc(h.short || h.name)}</th>`).join("")}</tr></thead><tbody>
+        ${(V.regions || []).map(r => `<tr><td class="nm">${esc(r)}</td>${VH.map(h => `<td>${olViewCell((h.v || {})[r])}</td>`).join("")}</tr>`).join("")}</tbody></table>
+        <div class="ol-leg"><span><span class="ol-v p">▲</span> overvekt</span><span><span class="ol-v z">●</span> nøytral</span><span><span class="ol-v n">▼</span> undervekt</span><span>– ikke oppgitt</span></div>
+        ${(V.notes || []).length ? `<ul class="reasons ol-notes" style="padding-right:8px">${V.notes.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        <p class="ol-foot" style="margin-left:8px">${VH.map(h => `${esc(h.name)} ${fmtDate(h.date)}`).join(" · ")}${olSrc(VH.map(h => h.src))}</p></div></div>`;
+    }
+    const SC = o.scenarios;
+    if (SC && (SC.rows || []).length) {
+      html += `<div class="section">${sectionHead("Utfallsrom – " + esc(SC.by || ""))}<div class="card" style="margin-top:0"><div class="lines">${SC.rows.map(r => `<div class="ln"><span class="d" style="width:44px">${num(r.p, 0)}${nbsp}%</span><span class="t">${esc(r.name)}</span><span class="v">${esc(r.ret)}</span></div>`).join("")}</div>
+        <p class="ol-foot">Sannsynlighet og avkastning i aksjemarkedet de neste tolv månedene, slik banken selv anslår det.${olSrc(SC.src)}</p></div></div>`;
+    }
+    html += olNorge(o);
+    return html;
+  }
+  function olNorge(o) {
+    const N = o.norway || {}, m = marketData(), mac = (m && m.macro) || {}, ose = olIx("osebx");
+    const brent = mac.brent && mac.brent.last, eurnok = mac.eurnok && mac.eurnok.last, usdnok = mac.usdnok && mac.usdnok.last;
+    const eurusd = isNum(eurnok) && isNum(usdnok) ? eurnok / usdnok : null;
+    const tiles = [];
+    if (ose && isNum(ose.ytd)) tiles.push(`<span><i>Oslo Børs ${o.year - 1}</i><b class="mono ${sign(ose.ytd)}">${pct(ose.ytd)}</b><small>hittil i år</small></span>`);
+    if (isNum(brent)) tiles.push(`<span><i>Brent-olje</i><b class="mono">${num(brent, 0)}${nbsp}$</b><small>per fat nå</small></span>`);
+    if (isNum(eurnok)) tiles.push(`<span><i>EUR/NOK</i><b class="mono">${num(eurnok, 2)}</b><small>nå</small></span>`);
+    if (isNum(N.policy_rate)) tiles.push(`<span><i>Styringsrente</i><b class="mono">${num(N.policy_rate, 1)}${nbsp}%</b><small>Norges Bank</small></span>`);
+    let html = `<div class="section">${sectionHead("Norge og kronen")}<div class="card" style="margin-top:0">
+      ${tiles.length ? `<div class="levels two" style="margin-top:0">${tiles.join("")}</div>` : ""}
+      ${(N.notes || []).length ? `<ul class="reasons ol-notes">${N.notes.map(n => `<li>${esc(n.t)}${olSrc(n.src)}</li>`).join("")}</ul>` : ""}`;
+    const oil = o.oil || [];
+    if (oil.length) html += `<h3 style="margin-top:14px">Oljeprisen ventes ned</h3><div class="lines">${oil.map(x => `<div class="ln"><span class="t">${esc(x.house)} <span class="muted">· ${esc(x.when)}</span></span><span class="v">${num(x.v, 0)}${nbsp}$${isNum(brent) ? ` <b class="${sign(x.v / brent - 1)}">${pct(x.v / brent - 1, true, 0)}</b>` : ""}</span></div>`).join("")}</div>${olSrc(oil.map(x => x.src))}`;
+    const fx = o.fx || [], en = fx.filter(x => x.pair === "EURNOK"), eu = fx.filter(x => x.pair === "EURUSD");
+    if (fx.length) {
+      const line = (x, now, d) => `<div class="ln"><span class="t">${esc(x.house)} <span class="muted">· ${esc(x.when)}</span></span><span class="v">${num(x.v, 2)}${isNum(now) ? ` <b class="muted">${pct(x.v / now - 1, true, d)}</b>` : ""}</span></div>`;
+      html += `<h3 style="margin-top:14px">Kronen – analytikerne er uenige</h3>
+        ${en.length ? `<p class="ol-foot" style="margin-top:0">Euro i kroner${isNum(eurnok) ? ` (nå ${num(eurnok, 2)})` : ""}. Lavere tall betyr sterkere krone.</p><div class="lines">${en.map(x => line(x, eurnok, 1)).join("")}</div>` : ""}
+        ${eu.length ? `<p class="ol-foot">Dollar per euro${isNum(eurusd) ? ` (nå ${num(eurusd, 3)})` : ""}. Høyere tall betyr svakere dollar.</p><div class="lines">${eu.map(x => line(x, eurusd, 1)).join("")}</div>` : ""}`;
+      if (en.length && eu.length && isNum(usdnok)) {
+        const lo = Math.min.apply(null, en.map(x => x.v)) / Math.max.apply(null, eu.map(x => x.v)), hi = Math.max.apply(null, en.map(x => x.v)) / Math.min.apply(null, eu.map(x => x.v));
+        const ex = olExposure();
+        html += `<p style="margin-top:10px"><b>Hva det betyr:</b> Settes prognosene sammen, havner dollaren et sted mellom ${num(lo, 2)} og ${num(hi, 2)} kroner, mot ${num(usdnok, 2)} i dag – fra ${pct(lo / usdnok - 1, true, 0)} til ${pct(hi / usdnok - 1, true, 0)}. ${ex ? `${pct(ex.fxShare, false, 0)} av porteføljen din er i utenlandsk valuta. ` : ""}En sterkere krone trekker ned verdien av utenlandske fond målt i kroner, like mye som kronen styrker seg – uansett hva børsene gjør.</p>`;
+      }
+      html += olSrc(fx.map(x => x.src));
+    }
+    return html + `</div></div>`;
+  }
+  function olSektorer(o) {
+    const H = o.sector_houses || [], m = marketData(), ex = olExposure();
+    const hn = id => (H.find(h => h.id === id) || {}).name || id;
+    const rows = (o.sectors || []).map(s => { const v = Object.entries(s.views || {}); return { s, v, pos: v.filter(x => x[1] > 0).length, neg: v.filter(x => x[1] < 0).length, net: v.reduce((a, x) => a + x[1], 0) }; })
+      .sort((a, b) => b.net - a.net || b.pos - a.pos);
+    const verdict = r => r.net >= 3 ? ["Bred støtte", "v-strong"] : r.net > 0 ? ["Positiv", "v-buy"] : r.net <= -2 ? ["Minst støtte", "v-avoid"] : r.net < 0 ? ["Lite støtte", "v-wait"] : r.pos || r.neg ? ["Delte meninger", "v-hold"] : ["Nøytral", "v-hold"];
+    let html = `<p class="hint" style="margin-top:12px">Sortert etter hvor mange analysehus som er positive til sektoren for ${o.year}. «Nå» viser hvordan sektoren faktisk går på børsen, hentet fra Marked-fanen – forventning og kursutvikling peker ikke alltid samme vei.</p>`;
+    html += rows.map((r, i) => {
+      const s = r.s, [vt, vc] = verdict(r), live = m ? (m.sectors || []).find(x => x.id === s.id) : null;
+      const chips = r.v.slice().sort((a, b) => b[1] - a[1]).map(([h, v]) => `<span class="chip${v > 0 ? " on" : v < 0 ? " on bad" : ""}">${esc(hn(h))} ${v >= 2 ? "▲▲" : v > 0 ? "▲" : v <= -2 ? "▼▼" : v < 0 ? "▼" : "●"}</span>`).join("");
+      const share = ex && isNum(ex.sec[s.key]) ? ex.sec[s.key] : null;
+      return `<div class="fund ${vc}"><span class="su-top fr-top"><span class="rank-no mono">#${i + 1}</span><span class="vb ${vc}">${vt}</span>${live ? `<span class="fr-date ol-now">Nå ${stBadge(live.status)}</span>` : ""}</span>
+        <div class="fund-name">${esc(s.name)}</div>
+        <div class="chips" style="margin-top:8px">${chips}</div>
+        <p class="ol-facts">${esc(s.facts || "")}</p>
+        ${olFunds(s.funds)}${s.cover_note ? `<p class="ol-foot">${esc(s.cover_note)}</p>` : ""}
+        <div class="ol-meta">${share != null ? `<span>Din andel nå: <b class="mono">${pct(share, false, 0)}</b> av porteføljen</span>` : "<span></span>"}${live ? `<button class="linkbtn" data-mkinfo="${esc(s.id)}">Kursutvikling ›</button>` : ""}</div></div>`;
+    }).join("");
+    html += `<div class="card"><h3>Slik leses dette</h3><ul class="reasons" style="margin:0;padding-left:18px">
+      <li><b>▲▲ / ▲</b> huset har sektoren blant sine foretrukne, <b>●</b> nøytral, <b>▼ / ▼▼</b> blant dem det liker minst.</li>
+      <li>Vurderingene er fra ${H.map(h => `${esc(h.name)} (${fmtDate(h.date)}${h.note ? ", " + esc(h.note) : ""})`).join(", ")}.</li>
+      <li>Tallene for inntjening, prising (P/E) og kjøpsanbefalinger gjelder sektorene i S&P 500 og er fra FactSet 18. desember.</li>
+      <li>«Din andel» er regnet fra hva fondene dine eier, slik fondene selv oppgir sektorfordelingen.</li></ul>${olSrc(H.map(h => h.src).concat(["factset_1218"]))}</div>`;
+    return html;
+  }
+  function olFond(o) {
+    const ex = olExposure(), V = o.views || {}, VH = V.houses || [], er = (o.earnings || {}).rows || [];
+    const prim = (o.indices || []).filter(x => x.primary);
+    const ranked = prim.filter(x => isNum(x.up_median)).sort((a, b) => b.up_median - a.up_median).concat(prim.filter(x => !isNum(x.up_median)));
+    let html = `<p class="hint" style="margin-top:12px">Hvilke fond gir eksponering mot det analytikerne venter mest av i ${o.year}? Først regionene, sortert etter avstand opp til kursmålene, så sektorene med mest støtte. Høye forventninger er ofte allerede priset inn – listen viser hva fondene dekker, ikke hva du bør kjøpe.</p>`;
+    html += `<div class="section">${sectionHead("Regioner")}${ranked.map((ix, i) => {
+      const has = isNum(ix.up_median), key = olRegKey(ix.region), e = er.find(r => r.region === ix.region);
+      const vh = VH.filter(h => (h.v || {})[key] != null), vs = vh.map(h => h.v[key]), ow = vs.filter(v => v > 0).length, uw = vs.filter(v => v < 0).length;
+      const share = ex && isNum(ex.reg[key]) ? ex.reg[key] : null;
+      const facts = [has && ix.n === 1 && (ix.targets || []).length === 1 ? `${esc(ix.name)}: kursmål ${lvl(ix.median)} fra ${esc(ix.targets[0].house)}` : has ? `${esc(ix.name)}: median-kursmål ${lvl(ix.median)} fra ${ix.n} hus` : `${esc(ix.name)}: ingen publiserte kursmål`];
+      if (e) facts.push(`ventet inntjeningsvekst +${num(e.y1, 0)}${nbsp}%`);
+      if (vs.length === 1) facts.push(`${esc(vh[0].name)} vekter ${vs[0] > 0 ? "opp" : vs[0] < 0 ? "ned" : "nøytralt"}`);
+      else if (vs.length) facts.push(`${ow} av ${vs.length} hus overvekter${uw ? `, ${uw} undervekter` : ""}`);
+      return `<div class="fund ${has ? (ix.up_median >= 0.15 ? "v-strong" : "v-buy") : "v-hold"}"><span class="su-top fr-top"><span class="rank-no mono">#${i + 1}</span><span class="fund-name" style="margin:0;flex:1">${esc(ix.region)}</span>
+          <span class="pill ${has ? (ix.up_median >= 0.15 ? "hi" : "mid") : ""}">${has ? ca(ix) + pct(ix.up_median, true, 0) : "–"}</span></span>
+        <p class="ol-facts">${facts.join(" · ")}.</p>
+        ${olFunds(ix.funds)}
+        <div class="ol-meta">${share != null ? `<span>Din andel nå: <b class="mono">${pct(share, false, 0)}</b> av porteføljen</span>` : "<span></span>"}<button class="linkbtn" data-olinfo="${esc(ix.id)}">${has ? "Alle kursmål ›" : "Detaljer ›"}</button></div></div>`;
+    }).join("")}</div>`;
+    const H = o.sector_houses || [];
+    const secs = (o.sectors || []).map(s => { const v = Object.values(s.views || {}); return { s, pos: v.filter(x => x > 0).length, net: v.reduce((a, x) => a + x, 0) }; }).filter(x => x.net > 0).sort((a, b) => b.net - a.net || b.pos - a.pos);
+    if (secs.length) html += `<div class="section">${sectionHead("Sektorer med mest støtte")}${secs.map((r, i) => {
+      const s = r.s, share = ex && isNum(ex.sec[s.key]) ? ex.sec[s.key] : null;
+      return `<div class="fund ${r.net >= 3 ? "v-strong" : "v-buy"}"><span class="su-top fr-top"><span class="rank-no mono">#${i + 1}</span><span class="fund-name" style="margin:0;flex:1">${esc(s.name)}</span><span class="vb ${r.net >= 3 ? "v-strong" : "v-buy"}">${r.pos} av ${H.length} hus positive</span></span>
+        <p class="ol-facts">${esc(s.facts || "")}</p>
+        ${olFunds(s.funds)}${s.cover_note ? `<p class="ol-foot">${esc(s.cover_note)}</p>` : ""}
+        <div class="ol-meta">${share != null ? `<span>Din andel nå: <b class="mono">${pct(share, false, 0)}</b> av porteføljen</span>` : "<span></span>"}<button class="linkbtn" data-umode="sektorer">Alle sektorer ›</button></div></div>`;
+    }).join("")}</div>`;
+    // Regnestykke for fondene dine
+    const mine = ownedFunds().map(f => ({ f, sc: olFundScenario(f, o), w: ex ? ex.w[f.id] || 0 : null }));
+    if (mine.length) {
+      const cov = ex ? mine.filter(x => x.sc.v != null && x.w > 0) : [], cw = cov.reduce((a, x) => a + x.w, 0);
+      const tot = cw > 0 ? cov.reduce((a, x) => a + x.w * x.sc.v, 0) / cw : null;
+      html += `<div class="section">${sectionHead("Fondene dine – hvis kursmålene slår til")}<p class="hint">Et regnestykke, ikke en prognose: fondets fordeling på regioner ganget med avstanden opp til median-kursmålet for hver region.</p>
+        <div class="card" style="margin-top:0;padding:6px 4px"><table class="heat plain"><thead><tr><th></th>${ex ? "<th>Andel</th>" : ""}<th>Regnestykke</th></tr></thead><tbody>
+        ${mine.map(x => `<tr data-fundinfo="${esc(x.f.id)}"><td class="nm" style="max-width:200px;white-space:normal">${esc(x.f.name)}</td>${ex ? `<td class="mono">${pct(x.w, false, 0)}</td>` : ""}<td class="mono ${sign(x.sc.v)}">${x.sc.v != null ? "ca." + nbsp + pct(x.sc.v, true, 0) : "–"}</td></tr>`).join("")}
+        ${tot != null ? `<tr class="sel" style="cursor:default"><td class="nm">Porteføljen</td><td class="mono">${pct(cw, false, 0)}</td><td class="mono ${sign(tot)}">ca.${nbsp}${pct(tot, true, 0)}</td></tr>` : ""}
+        </tbody></table></div>
+        <ul class="reasons ol-notes" style="padding-left:20px">
+          <li>Norske aksjer har ingen publiserte kursmål og er holdt utenfor${tot != null && cw < 0.995 ? ` – porteføljetallet gjelder de ${pct(cw, false, 0)} som har kursmål` : ""}.</li>
+          <li>Tallene er i lokal valuta, uten utbytte (typisk 1–2 % i året) og før fondenes kostnader. Kronekursen kommer i tillegg – se «Norge og kronen» under Markeder.</li>
+          <li>Teknologifond svinger mer enn regionene de investerer i. Analytikernes kursmål for teknologiselskapene ligger lenger over dagens kurser enn for indeksen som helhet.</li>
+          <li>Analytikerne har historisk bommet med flere prosent i snitt, og langt mer i enkeltår – se «Om tallene».</li></ul></div>`;
+    }
+    return html;
+  }
+  function olOm(o) {
+    const T = o.track || {}, spx = olIx("spx"), yr = o.year;
+    let html = "";
+    const tl = [];
+    if (T.bottomup && spx && isNum(spx.last)) tl.push(`Legger man sammen analytikernes kursmål for hvert enkelt selskap i S&P 500, blir summen <b>${lvl(T.bottomup.target)}</b> for utgangen av ${yr} (${fmtDate(T.bottomup.date)}) – <b>${pct(T.bottomup.target / spx.last - 1)}</b> over dagens nivå, og klart mer enn strategenes median på ${lvl(spx.median)}.`);
+    if (T.bottomup_prev && spx && isNum(spx.last)) { const d = T.bottomup_prev.target / spx.last - 1; tl.push(`Ved inngangen til ${yr - 1} var det tilsvarende målet <b>${lvl(T.bottomup_prev.target)}</b>. Indeksen står nå i ${lvl(spx.last)} – målet ${d >= 0 ? `ligger ${pct(d, false)} over` : `er passert med ${pct(-d, false)}`}.`); }
+    html += `<div class="section">${sectionHead("Hvor ofte treffer analytikerne?")}<div class="card" style="margin-top:0"><ul class="reasons ol-notes" style="margin-top:0">
+      ${tl.map(t => `<li>${t}</li>`).join("")}${(T.notes || []).map(n => `<li>${esc(n.t)}${olSrc(n.src)}</li>`).join("")}</ul>${olSrc([(T.bottomup || {}).src, (T.bottomup_prev || {}).src])}</div></div>`;
+    if ((o.risks || []).length) html += `<div class="section">${sectionHead("Risikoene husene peker på")}<div class="card" style="margin-top:0"><ul class="reasons ol-notes" style="margin-top:0">${o.risks.map(n => `<li>${esc(n.t)}${olSrc(n.src)}</li>`).join("")}</ul></div></div>`;
+    if ((o.longterm || []).length) html += `<div class="section">${sectionHead("På lang sikt")}<p class="hint">Ett år er kort tid i aksjemarkedet. Dette venter to store forvaltere for det neste tiåret.</p><div class="card" style="margin-top:0"><ul class="reasons ol-notes" style="margin-top:0">${o.longterm.map(n => `<li>${esc(n.t)}${olSrc(n.src)}</li>`).join("")}</ul></div></div>`;
+    html += `<div class="card"><h3>Slik er tallene laget</h3><ul class="reasons" style="margin:0;padding-left:18px">
+      <li>Kursmål, vektinger og sitater er hentet fra bankenes egne rapporter og fra nyhetsbyråer, og sist kontrollert <b>${fmtDate(o.checked)}</b>. De oppdateres ikke automatisk – husene justerer ofte målene sine gjennom året.</li>
+      <li>Indeksnivåene, «hittil i år» og avstanden opp til kursmålene regnes ut på nytt hver morgen (sist per ${fmtDate(o.as_of)}).</li>
+      <li><b>Median</b> er det midterste kursmålet når alle sorteres. Den påvirkes mindre av enkelte svært høye eller lave mål enn snittet.</li>
+      <li>For TOPIX og MSCI Emerging Markets får ikke appen indeksnivået direkte. Det anslås fra et kjent nivå og kursen på et børshandlet fond som følger samme marked, og er merket «ca.».</li></ul></div>`;
+    const S = Object.values(o.sources || {}).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    html += `<div class="section">${sectionHead("Kilder", S.length)}<div class="card ol-sources" style="margin-top:0">${S.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener"><b>${esc(s.name)}</b> – ${esc(s.title)}<small>${fmtDate(s.date)} ${(s.date || "").slice(0, 4)}${s.note ? " · " + esc(s.note) : ""}</small></a>`).join("")}</div></div>`;
+    return html;
+  }
+  function viewUtsikter() {
+    const o = outlookData();
+    if (!o || !(o.indices || []).length) return `<div class="empty-card" style="margin-top:14px"><b>Markedsutsiktene er ikke hentet ennå.</b><p>De legges ut sammen med den daglige analysen. Trykk på oppdater-knappen øverst om litt.</p></div>`;
+    const seg = `<div class="seg" style="margin-top:10px">${UMODES.map(([k, l]) => `<button data-umode="${k}" aria-pressed="${umode === k}">${l}</button>`).join("")}</div>`;
+    const body = umode === "sektorer" ? olSektorer(o) : umode === "fond" ? olFond(o) : umode === "om" ? olOm(o) : olMarkeder(o);
+    return `<div class="ol-h"><h2>Markedsutsikter ${o.year}</h2><span>Analysehusenes forventninger · kontrollert ${fmtDate(o.checked)}</span></div>${seg}${body}
+      <p class="note">Dette er en sammenstilling av hva banker og analysehus selv har publisert, satt opp mot dagens kurser. Forventningene kan endre seg raskt, og analytikere tar ofte feil. Ikke investeringsråd.</p>`;
+  }
+  // Alle kursmålene på én linje, med dagens nivå og medianen
+  function olDots(ix) {
+    const tg = (ix.targets || []).filter(t => isNum(t.target));
+    if (!tg.length || !isNum(ix.last)) return "";
+    const vals = tg.map(t => t.target).concat([ix.last, ix.median]).filter(isNum);
+    let lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+    const pad = (hi - lo) * 0.09 || hi * 0.05; lo -= pad; hi += pad;
+    const W = 340, H = 100, base = 62, x = v => 10 + (v - lo) / (hi - lo) * (W - 20);
+    const seen = {};
+    const dots = tg.slice().sort((a, b) => a.target - b.target).map(t => {
+      const k = t.target; seen[k] = (seen[k] || 0) + 1;
+      return `<circle cx="${x(k).toFixed(1)}" cy="${base - 8 - (seen[k] - 1) * 9}" r="3.6" class="${t.target >= ix.last ? "up" : "dn"}"><title>${esc(t.house)} ${lvl(t.target)}</title></circle>`;
+    }).join("");
+    const lab = (v, txt, cls, row) => { const px = x(v), anc = px < 70 ? "start" : px > W - 70 ? "end" : "middle"; return `<line x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${cls === "now" ? 6 : base - 44}" y2="${base + 4 + row * 13}" class="${cls}"/><text x="${px.toFixed(1)}" y="${base + 15 + row * 13}" text-anchor="${anc}" class="${cls}">${txt}</text>`; };
+    return `<div class="chart" style="margin-top:12px"><svg class="ol-dots" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kursmål mot dagens nivå">
+      <line x1="10" x2="${W - 10}" y1="${base}" y2="${base}" class="ax"/>${lab(ix.last, `Nå ${ca(ix)}${lvl(ix.last)}`, "now", 0)}${isNum(ix.median) ? lab(ix.median, `Median ${lvl(ix.median)}`, "med", 1) : ""}${dots}</svg>
+      <div class="legend"><span><i style="background:var(--up)"></i>Kursmål over dagens nivå</span><span><i style="background:var(--down)"></i>under</span></div></div>`;
+  }
+  function olTargets(ix) {
+    return `<div class="lines ol-tg">${(ix.targets || []).map(t => `<div class="ln"><span class="t"><b>${esc(t.house)}</b>${t.note ? `<small>${esc(t.note)}</small>` : ""}</span><span class="v">${lvl(t.target)}</span><span class="v u ${sign(t.upside)}">${isNum(t.upside) ? pct(t.upside) : ""}</span></div>`).join("")}</div>`;
+  }
+  function openOutlookIndex(id, push) {
+    const o = outlookData(), ix = olIx(id);
+    if (!o || !ix) return;
+    const yr = o.year, has = isNum(ix.median), key = olRegKey(ix.region);
+    const sibs = o.indices.filter(x => x.region === ix.region && x.id !== ix.id && (x.targets || []).length);
+    const e = ((o.earnings || {}).rows || []).find(r => r.region === ix.region);
+    const VH = ((o.views || {}).houses || []).filter(h => (h.v || {})[key] != null);
+    const lv = (l, v, up, sub) => `<span><i>${l}</i><b class="mono">${lvl(v)}</b><small class="mono ${sign(up)}">${isNum(up) ? pct(up) : sub || ""}</small></span>`;
+    const boxes = [];
+    if (has) {
+      if (isNum(ix.low)) boxes.push(lv("Laveste", ix.low, ix.up_low));
+      boxes.push(lv("Median", ix.median, ix.up_median));
+      if (isNum(ix.mean)) boxes.push(lv("Snitt", ix.mean, ix.up_mean));
+      if (isNum(ix.high)) boxes.push(lv(ix.survey ? "Høyeste kjente" : "Høyeste", ix.high, ix.up_high));
+    }
+    showSheet(`
+      ${sheetTop(esc(ix.name), esc(ix.region) + " · kursmål for utgangen av " + yr)}
+      <div class="gutter sheet-body">
+        <div class="price-row"><span class="price">${ca(ix)}${lvl(ix.last)}</span>${isNum(ix.ytd) ? `<span class="chg ${sign(ix.ytd)}">${pct(ix.ytd)} i ${yr - 1}</span>` : ""}
+          <span class="asof">Indeksnivå per ${fmtDate(ix.last_date)}${ix.approx ? " – anslått, se under" : ""}</span></div>
+        ${has ? `<div class="badges" style="margin-top:10px"><span class="vb big ${ix.up_median >= 0.15 ? "v-strong" : ix.up_median >= 0 ? "v-buy" : "v-avoid"}">${ca(ix)}${pct(ix.up_median)} til ${ix.n === 1 ? "kursmålet" : "median"}</span><span class="muted" style="font-size:12.5px">${ix.n} hus${ix.n_below ? ` · ${ix.n_below} venter lavere enn i dag` : ix.survey && ix.survey.below ? ` · ${ix.survey.below} ventet nedgang da de ble spurt` : ""}</span></div>` : ""}
+        ${boxes.length ? `<div class="levels${boxes.length === 2 ? " two" : boxes.length === 3 ? " three" : ""}">${boxes.join("")}</div>` : ""}
+        ${olDots(ix)}
+        ${ix.note ? `<p class="ol-facts" style="margin-top:12px">${esc(ix.note)}</p>` : ""}
+        ${(ix.targets || []).length ? `<div class="section">${sectionHead("Kursmålene", ix.targets.length)}<div class="card" style="margin-top:0">${olTargets(ix)}<p class="ol-foot">${ix.as_of ? `Listen er per ${fmtDate(ix.as_of).replace(/\.$/, "")}. ` : ""}Prosenten viser avstanden fra dagens nivå.</p></div></div>` : ""}
+        ${sibs.map(s => `<div class="section">${sectionHead(esc(s.name), s.targets.length)}<div class="card" style="margin-top:0"><p class="ol-foot" style="margin-top:0">Nivå nå: ${ca(s)}${lvl(s.last)}${isNum(s.ytd) ? ` · ${pct(s.ytd)} i ${yr - 1}` : ""}${s.note ? " · " + esc(s.note) : ""}</p>${olTargets(s)}${olSrc(s.src)}</div></div>`).join("")}
+        ${e || VH.length ? `<div class="card"><h3>Forventningene til ${esc(ix.region)}</h3><ul class="reasons" style="margin:0;padding-left:18px">
+          ${e ? `<li>Ventet inntjeningsvekst i ${yr}: <b>+${num(e.y1, 0)}${nbsp}%</b>, etter +${num(e.y0, 0)}${nbsp}% i ${yr - 1} – ${esc(e.index)}, ifølge ${esc((o.earnings || {}).by || "")}.</li>` : ""}
+          ${VH.map(h => `<li>${esc(h.name)} (${fmtDate(h.date)}): <b>${h.v[key] > 0 ? "overvekt" : h.v[key] < 0 ? "undervekt" : "nøytral"}</b>.</li>`).join("")}</ul></div>` : ""}
+        ${(ix.funds || []).length ? `<div class="section">${sectionHead("Fond som dekker " + esc(ix.region))}${olFunds(ix.funds)}</div>` : ""}
+        <p class="note">${olSrc(ix.src)}Kursmålene er husenes egne anslag og gjelder indeksen i lokal valuta, uten utbytte. Ikke investeringsråd.</p>
+      </div>`, push, { olinfo: id });
+  }
+
   // ---------- ark (detaljer, skjema, info) ----------
   function showSheet(html, push, key, replace) {
     const sheet = $("#sheet");
@@ -1502,6 +1803,7 @@
     else if (e.state && e.state.fundinfo) openFundAnalysis(e.state.fundinfo, false);
     else if (e.state && e.state.pickinfo) openPick(e.state.pickinfo, false);
     else if (e.state && e.state.mkinfo) openMarketItem(e.state.mkinfo, false);
+    else if (e.state && e.state.olinfo) openOutlookIndex(e.state.olinfo, false);
     else if (e.state && e.state.depform) openDepositForm(false);
     else if (e.state && e.state.bankupd) openBankUpdate(false);
     else closeSheet();
@@ -1768,7 +2070,7 @@
     const act = state.data ? ownedFunds().filter(f => f.deposit && (f.deposit.code === "boost" || f.deposit.code === "consider")).length : 0;
     $("#tabs").innerHTML = TABS.map(([k, label]) => {
       const badge = k === "idag" && act ? `<span class="badge ok">${act}</span>` : "";
-      return `<button data-tab="${k}" aria-current="${k === state.tab ? "page" : "false"}">${I[k]}${label}${badge}</button>`;
+      return `<button data-tab="${k}" aria-current="${k === state.tab ? "page" : "false"}">${I[k]}<span class="lbl">${label}</span>${badge}</button>`;
     }).join("");
   }
   function render() {
@@ -1779,7 +2081,7 @@
       return;
     }
     if (needsNow() && !fundsNow && !fundsNowLoading) loadFundsNow(false);
-    const views = { idag: viewIdag, verdi: viewVerdi, marked: viewMarked, utvalgt: viewUtvalgt, fond: viewFond, mer: viewMer };
+    const views = { idag: viewIdag, verdi: viewVerdi, marked: viewMarked, utsikter: viewUtsikter, utvalgt: viewUtvalgt, fond: viewFond, mer: viewMer };
     main.innerHTML = views[state.tab]();
     bindCharts();
   }
@@ -1817,6 +2119,10 @@
     const fm = e.target.closest("[data-fmode]");
     if (fm) { chartState.mode = fm.dataset.fmode; saveChart(); rerenderCharts(); return; }
     if (e.target.closest("[data-fsma]")) { chartState.sma = !chartState.sma; saveChart(); rerenderCharts(); return; }
+    const um = e.target.closest("[data-umode]");
+    if (um) { umode = um.dataset.umode; try { localStorage.setItem("ar.umode", umode); } catch (x) { /* ignorer */ } render(); window.scrollTo(0, 0); return; }
+    const oi = e.target.closest("[data-olinfo]");
+    if (oi) { openOutlookIndex(oi.dataset.olinfo); return; }
     const mi = e.target.closest("[data-mkinfo]");
     if (mi) { openMarketItem(mi.dataset.mkinfo); return; }
     const pi = e.target.closest("[data-pickinfo]");

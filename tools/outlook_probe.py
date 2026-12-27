@@ -3,13 +3,13 @@ import json, sys
 import pandas as pd
 import yfinance as yf
 
-T = ["^GSPC", "^STOXX", "^STOXX50E", "^N225", "^TPX", "^TOPX", "^NSEI", "^BSESN", "OSEBX.OL", "OSEAX.OL", "^OSEAX",
+T = ["1306.T", "^GSPC", "^STOXX", "^STOXX50E", "^N225", "^TPX", "^TOPX", "^NSEI", "^BSESN", "OSEBX.OL", "OSEAX.OL", "^OSEAX",
      "IEMG", "EEM", "EWJ", "URTH", "ACWI", "EURNOK=X", "USDNOK=X", "EURUSD=X", "^MXEF", "^MSCIEF", "BZ=F"]
-REF = ["2025-12-31", "2026-11-12", "2026-11-13", "2026-11-27", "2026-12-04", "2026-12-07", "2026-12-10", "2026-12-15", "2026-12-16", "2026-12-17"]
+REF = ["2025-12-30", "2025-12-31", "2026-11-12", "2026-11-13", "2026-12-24", "2026-11-27", "2026-12-04", "2026-12-07", "2026-12-10", "2026-12-15", "2026-12-16", "2026-12-17"]
 out = {}
 for t in T:
     try:
-        df = yf.download(t, period="2y", interval="1d", auto_adjust=False, progress=False)
+        df = yf.download(t, period="2y", interval="1d", auto_adjust=True, progress=False)   # justert for utbytte, som i den daglige kjøringen
         if df is None or df.empty:
             out[t] = {"error": "tom"}; continue
         c = df["Close"]

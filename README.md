@@ -121,7 +121,7 @@ crontab -e
 
 Mappen `docs/` er en komplett mobil-app (web-app) som leser `docs/funds.json` (daglig fondsanalyse,
 laget av `run.py`) og `docs/funds_now.json` (estimat hvert kvarter i børstiden, laget av
-`intraday_run.py`). Appen er et rent **fondsverktøy** med fire faner:
+`intraday_run.py`). Appen er et rent **fondsverktøy** med disse fanene:
 
 - **I dag** – dagens fondsrapport for fondene du eier (`owned: true` under `funds.list` i
   `config.yaml`): ett kort per fond med innskuddsråd – **Ekstrainnskudd anbefales / Vurder
@@ -141,6 +141,12 @@ laget av `run.py`) og `docs/funds_now.json` (estimat hvert kvarter i børstiden,
   (halvledere, forsvar, fornybar) som er i vinden eller nedgående mot S&P 500, en fremover-score per sektor
   (momentum, trend, analytikernes kursmål, prising, vekst og bredde fra aksjeanalysen) og regioner i NOK.
   Oppsett under `market:` i `config.yaml`; logikken ligger i `aksjeradar/market.py`.
+- **Markedsutsikter** – analysehusenes forventninger til neste år, satt opp mot dagens kurser: kursmål per
+  region (S&P 500, STOXX 600, TOPIX, MSCI EM, Sensex) med spenn, median og avstand fra dagens nivå, ventet
+  inntjeningsvekst, husenes vekting av regioner og sektorer, Norge/olje/krone, hvilke fond som dekker det
+  analytikerne venter mest av (med din egen andel), et regnestykke for fondene dine, treffsikkerhet og kilder.
+  Kursmål, vektinger og kilder er samlet inn for hånd under `outlook:` i `config.yaml` og datert i `checked`
+  – gå gjennom dem av og til. Indeksnivåer og avstand til målene regnes ut hver morgen (`aksjeradar/outlook.py`).
 - **Utvalgt** – en kuratert liste over særlig interessante fond (anerkjente forvaltere med lang historikk,
   sektorer med vekst som teknologi og helse, og økonomier med høy vekst som India), med fakta og kilder
   (`picks:` i `config.yaml`, datert i `checked`), langsiktige tall for markedet fondet måles mot (3/5/10 år

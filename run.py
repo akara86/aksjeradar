@@ -31,6 +31,7 @@ from aksjeradar.data import FX_DEMO, demo_details, demo_fx_frames, demo_prices, 
 from aksjeradar.export import export_json
 from aksjeradar.funds import monthly_report, run_funds, run_picks
 from aksjeradar.market import run_market
+from aksjeradar.outlook import outlook_tickers, run_outlook
 from aksjeradar.gurus import run_gurus
 from aksjeradar.notify import push_settings, send_email, send_push, send_telegram
 from aksjeradar.report import render_html, render_markdown, render_telegram, write_reports
@@ -232,6 +233,20 @@ def main() -> int:
                 picks = run_picks(cfg, proxy_frames, fx_frames, table, glob["ret_1y"] if glob else None)
                 funds_payload = {k: v for k, v in funds_payload.items() if k != "funds"} | {"picks": picks, "funds": funds_payload.get("funds", [])}
                 log.info("Utvalgt: %d fond", len(picks["list"]))
+            # Markedsutsikter – analysehusenes kursmål for neste år mot dagens indeksnivåer
+            oc = cfg.get("outlook") or {}
+            if oc.get("enabled", True) and oc.get("indices"):
+                try:
+                    ot = [t for t in outlook_tickers(oc) if t not in proxy_frames]
+                    if args.demo:
+                        o_frames = demo_prices(ot, days=760, seed=17)
+                    else:
+                        o_frames = fetch_prices(ot, "3y") if ot else {}
+                    outlook = run_outlook(oc, {**proxy_frames, **o_frames}, demo=args.demo)
+                    funds_payload = {k: v for k, v in funds_payload.items() if k != "funds"} | {"outlook": outlook, "funds": funds_payload.get("funds", [])}
+                    log.info("Markedsutsikter: %d indekser, nivå per %s", len(outlook["indices"]), outlook.get("as_of"))
+                except Exception as e:  # noqa: BLE001
+                    log.exception("Markedsutsikter feilet: %s", e)
         except Exception as e:  # noqa: BLE001
             log.exception("Fondsmodulen feilet: %s", e)
 
