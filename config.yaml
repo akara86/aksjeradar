@@ -922,7 +922,7 @@ outlook:                          # «Markedsutsikter»-fanen: analysehusenes fo
   oil:                            # prognoser for Brent-olje (dollar per fat)
     - {house: "Goldman Sachs", v: 78, when: "utgangen av 2027", src: gs}
     - {house: "UBS", v: 80, when: "utgangen av 2027", src: overview}
-    - {house: "Morgan Stanley", v: 75, when: "4. kvartal 2027", src: ms}
+    - {house: "Morgan Stanley", v: 75, when: "mot 4. kvartal 2027", src: ms}
     - {house: "J.P. Morgan", v: 72, when: "snitt for 2027", src: jpm}
   fx:                             # valutaprognoser
     - {pair: EURNOK, house: "Nordea Markets", v: 10.25, when: "i løpet av 2027", date: "2026-12-09", src: nordea_mkt}

@@ -1638,7 +1638,7 @@
     html += `<div class="card"><h3>Slik leses dette</h3><ul class="reasons" style="margin:0;padding-left:18px">
       <li><b>▲▲ / ▲</b> huset har sektoren blant sine foretrukne, <b>●</b> nøytral, <b>▼ / ▼▼</b> blant dem det liker minst.</li>
       <li>Vurderingene er fra ${H.map(h => `${esc(h.name)} (${fmtDate(h.date)}${h.note ? ", " + esc(h.note) : ""})`).join(", ")}.</li>
-      <li>Tallene for inntjening, prising (P/E) og kjøpsanbefalinger gjelder sektorene i S&P 500 og er fra FactSet 18. desember.</li>
+      <li>Tallene for inntjening, prising (P/E) og kjøpsanbefalinger gjelder sektorene i S&P 500 og er FactSets tall fra desember – noen gjengitt av Schwab.</li>
       <li>«Din andel» er regnet fra hva fondene dine eier, slik fondene selv oppgir sektorfordelingen.</li></ul>${olSrc(H.map(h => h.src).concat(["factset_1218"]))}</div>`;
     return html;
   }
