@@ -299,8 +299,9 @@
     const bankTot = ests.reduce((a, x) => a + x.e.bank, 0);
     const bankAsOf = ests.map(x => x.e.bankAsOf).filter(Boolean).sort().pop() || null;
     const bankInv = b ? b.invested + ests.reduce((a, x) => a + (x.h.date >= b.date ? x.e.bankDeps : 0), 0) : null;
+    const outside = ests.reduce((a, x) => a + Math.max(0, x.e.depSum - x.e.bankDeps), 0);   // innskudd som er med i estimatet, men ikke i bankens tall ennå
     return { totNow, totBase, totStart, todayKr: totNow - totBase, since: totNow - totStart, fresh, anyOpen, asOf, invested, ret: invested ? totNow - invested : null,
-      bankTot, bankAsOf, bankInv, bankRet: bankInv ? bankTot - bankInv : null };
+      bankTot, bankAsOf, bankInv, bankRet: bankInv ? bankTot - bankInv : null, outside, sinceBank: totNow - bankTot - outside };
   }
 
   // ---------- grafmodul: fond dag for dag (tidsvelger, trådkors, periodestatistikk) ----------
@@ -310,6 +311,7 @@
     chartState.range = localStorage.getItem("ar.frange") || chartState.range;
     chartState.mode = localStorage.getItem("ar.fmode") || chartState.mode;
     chartState.sma = localStorage.getItem("ar.fsma") === "1";
+    chartState.vkind = localStorage.getItem("ar.vkind") === "pct" ? "pct" : "kr";   // verdigrafen: kroner eller avkastning i prosent
   } catch (e) { /* ignorer */ }
   if (!RANGES.includes(chartState.range)) chartState.range = "3M";
   const saveChart = () => { try { localStorage.setItem("ar.frange", chartState.range); localStorage.setItem("ar.fmode", chartState.mode); localStorage.setItem("ar.fsma", chartState.sma ? "1" : "0"); } catch (e) { /* ignorer */ } };
@@ -442,7 +444,7 @@
     const y = v => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
     const path = arr => { let d = "", pen = false; arr.forEach((v, i) => { if (!isNum(v)) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); pen = true; }); return d; };
     const lastV = main.filter(isNum).pop();
-    const rise = isNum(lastV) && (mode === "pct" ? lastV >= 0 : (isNum(ser.ref) ? lastV >= ser.ref : true));
+    const rise = ser.rise != null && mode !== "pct" ? !!ser.rise : isNum(lastV) && (mode === "pct" ? lastV >= 0 : (isNum(ser.ref) ? lastV >= ser.ref : true));
     const up = ser.invert ? !rise : rise;   // valuta: stigende kurs = svakere krone (rødt)
     const col = up ? "var(--up)" : "var(--down)";
     const ticks = niceTicks(lo, hi, 5).filter(v => v > lo && v < hi);
@@ -467,6 +469,7 @@
       ${idxLine ? `<path d="${path(idxLine)}" fill="none" stroke="var(--muted)" stroke-width="1.4" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ""}
       ${smaLine ? `<path d="${path(smaLine)}" fill="none" stroke="var(--warn)" stroke-width="1.4" stroke-linejoin="round"/>` : ""}
       <path d="${path(main)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${(ser.marks || []).filter(m => isNum(main[m.i])).map(m => `<circle class="dep-dot" cx="${x(m.i).toFixed(1)}" cy="${y(main[m.i]).toFixed(1)}" r="3.6"><title>${esc(m.t)}</title></circle>`).join("")}
       ${xl.join("")}
       <g class="xh" style="display:none"><line y1="${padT}" y2="${H - padB}" stroke="var(--fg)" stroke-width="1" opacity=".5"/><circle r="4" fill="${col}" stroke="var(--surface)" stroke-width="2"/></g>
     </svg>`;
@@ -539,7 +542,10 @@
     return `<div class="chart-box" data-fchart="${esc(f.id)}">${chartTools(true)}<div class="chart big">${body}</div></div>`;
   }
 
-  // Verdigraf: estimert verdi av dagens beholdning, dag for dag (verdi × fondets kurve), pluss «nå» fra intradag
+  // Verdigraf: estimert verdi av dagens beholdning, dag for dag (verdi × fondets kurve), pluss «nå» fra intradag.
+  // Innskudd gir et hopp i verdien, men er ikke avkastning. Derfor regnes avkastningen for seg:
+  //   twr[k]  = tidsvektet avkastning fra periodens start (1 = uendret) – hver dags endring regnes uten dagens innskudd
+  //   gain[k] = avkastning i kroner = verdiendring minus innskudd i perioden
   function valueSeries(range) {
     const hs = holdingsAll().map(h => ({ h, f: fundById(h.id) })).filter(x => x.f && x.f.history && x.f.history.nok);
     if (!hs.length) return null;
@@ -547,45 +553,78 @@
     const sl = sliceDaily({ dates: master, nok: master.map(() => 1) }, range);
     if (!sl) return null;
     const dates = sl.labels;
-    const factor = (f, h, d) => {
+    // Kursvekst i fondet fra en dato til dag d. Registrert verdi regnes også bakover i tid; et innskudd står i sitt beløp til fondet har fått kurs etter innskuddsdatoen.
+    const growth = (f, from, d, back) => {
       const hh = f.history;
-      let i = hh.dates.findIndex(x => x >= h.date); if (i < 0) i = hh.dates.length - 1;
+      let i = hh.dates.findIndex(x => x >= from); if (i < 0) i = hh.dates.length - 1;
       let j = -1; for (let k = hh.dates.length - 1; k >= 0; k--) if (hh.dates[k] <= d) { j = k; break; }
       if (j < 0) return null;
-      return hh.nok[j] / hh.nok[i];
+      return j < i && !back ? 1 : hh.nok[j] / hh.nok[i];
     };
-    const vals = dates.map(d => hs.reduce((a, x) => {
-      const fct = factor(x.f, x.h, d);
-      let v = fct == null ? 0 : (x.h.value || 0) * fct;
-      for (const dp of deposits()) if (dp.id === x.h.id && depCounts(dp, x.h) && d >= dp.date) { const fd = factor(x.f, { date: dp.date }, d); if (fd != null) v += dp.amount * fd; }
-      return a + v;
-    }, 0));
+    // Hver «bit» av beholdningen: registrert verdi og hvert innskudd – alle vokser med sitt fond
+    const pieces = [];
+    hs.forEach(x => {
+      if (x.h.value > 0) pieces.push({ f: x.f, from: x.h.date, amount: x.h.value, back: true });
+      for (const dp of deposits()) if (dp.id === x.h.id && depCounts(dp, x.h) && dp.amount > 0) pieces.push({ f: x.f, from: dp.date, amount: dp.amount, dep: true });
+    });
+    const had = pieces.map(() => false), vals = [], flows = [];
+    dates.forEach((d, k) => {
+      let v = 0, fl = 0;
+      pieces.forEach((p, pi) => {
+        if (p.dep && d < p.from) return;
+        const g = growth(p.f, p.from, d, p.back);
+        if (g == null) return;
+        v += p.amount * g;
+        if (!had[pi]) { had[pi] = true; if (k > 0) fl += p.amount * g; }   // kommer inn i kurven denne dagen → innskudd, ikke avkastning
+      });
+      vals.push(v); flows.push(fl);
+    });
     const labels = dates.slice();
-    // «nå»-punkt fra intradag-estimatet
+    // «nå»-punkt fra intradag-estimatet (innskudd datert etter siste dagskurs er med i «nå», men ikke i kurven)
     const ests = estimates();
-    if (ests.length && ests.some(x => x.e.useIntra)) { const t = totals(ests); labels.push(dates[dates.length - 1] + " nå"); vals.push(t.totNow); }
-    return { kind: "daily", labels, nok: vals, ref: vals[0], idx: null, fx: null, nowPoint: labels.length > dates.length, regDates: hs.map(x => x.h.date) };
+    if (ests.length && ests.some(x => x.e.useIntra)) {
+      const t = totals(ests);
+      labels.push(dates[dates.length - 1] + " nå"); vals.push(t.totNow);
+      flows.push(pieces.reduce((a, p, pi) => a + (p.dep && !had[pi] ? p.amount : 0), 0));
+    }
+    const twr = [1], gain = [0];
+    let cum = 0;
+    for (let k = 1; k < vals.length; k++) {
+      cum += flows[k];
+      twr.push(vals[k - 1] > 0 ? twr[k - 1] * (vals[k] - flows[k]) / vals[k - 1] : twr[k - 1]);
+      gain.push(vals[k] - vals[0] - cum);
+    }
+    const marks = flows.map((fl, k) => (fl > 0 ? { i: k, t: "Innskudd " + money(fl) } : null)).filter(Boolean);
+    return { kind: "daily", labels, nok: vals, ref: vals[0], idx: null, fx: null, nowPoint: labels.length > dates.length, regDates: hs.map(x => x.h.date), flows, twr, gain, depIn: cum, marks };
   }
   function valueChartBlock() {
-    const ser = valueSeries(chartState.range === "1D" ? "1U" : chartState.range);
+    const rng = chartState.range === "1D" ? "1U" : chartState.range;
+    const ser = valueSeries(rng);
     if (!ser) return "";
-    const last = ser.nok[ser.nok.length - 1];
-    const chg = ser.ref ? last / ser.ref - 1 : null;
+    const n = ser.nok.length, last = ser.nok[n - 1];
+    const chg = ser.twr[n - 1] - 1, gain = ser.gain[n - 1];   // avkastning i perioden – innskudd holdt utenfor
     const hi = Math.max.apply(null, ser.nok), lo = Math.min.apply(null, ser.nok);
     const lblDate = l => (l.endsWith(" nå") ? "nå" : fmtDate(l));
-    const serD = { ...ser, labels: ser.labels.map(l => (l.endsWith(" nå") ? l.slice(0, 10) : l)) };
+    const pm = chartState.vkind === "pct";
+    const serD = { ...ser, labels: ser.labels.map(l => (l.endsWith(" nå") ? l.slice(0, 10) : l)), rise: chg >= 0 };
     const earliest = ser.regDates.slice().sort()[0];
-    return `<div class="chart-box" data-fchart="verdi"><div class="ranges">${RANGES.filter(r => r !== "1D").map(r => `<button data-frange="${r}" aria-pressed="${(chartState.range === "1D" ? "1U" : chartState.range) === r}">${r}</button>`).join("")}</div>
+    const start = lblDate(ser.labels[0]);
+    const tiles = [
+      `<span><i>Avkastning i perioden</i><b class="mono ${sign(chg)}">${pct(chg)}</b><small class="mono ${sign(gain)}">${signed(gain)}</small></span>`,
+      ser.depIn > 0 ? `<span><i>Innskudd i perioden</i><b class="mono">${money(ser.depIn)}</b><small>regnes ikke som avkastning</small></span>` : "",
+      ser.depIn > 0 ? `<span><i>Verdi ${start}</i><b class="mono">${money(ser.ref)}</b><small>ved periodens start</small></span>` : "",
+      `<span><i>Nå</i><b class="mono">${money(last)}</b><small>${ser.nowPoint ? "intradag-estimat" : "siste sluttkurs"}</small></span>`,
+      `<span><i>Høyest</i><b class="mono">${money(hi)}</b></span>`,
+      `<span><i>Lavest</i><b class="mono">${money(lo)}</b></span>`,
+    ].join("");
+    return `<div class="chart-box" data-fchart="verdi"><div class="ranges">${RANGES.filter(r => r !== "1D").map(r => `<button data-frange="${r}" aria-pressed="${rng === r}">${r}</button>`).join("")}</div>
+      <div class="chart-opts"><div class="seg small"><button data-vkind="kr" aria-pressed="${!pm}">Verdi i kroner</button><button data-vkind="pct" aria-pressed="${pm}">Avkastning i %</button></div></div>
       <div class="chart big">
-        <div class="xh-label" data-default="1"><b class="mono">${money(last)}</b><span class="mono ${sign(chg)}">${signed(last - ser.ref)} (${pct(chg)})</span><span class="muted">siden ${lblDate(ser.labels[0])}</span></div>
-        ${bigChart(serD, "kr", false)}
-        <div class="levels two" style="margin-top:10px">
-          <span><i>Perioden</i><b class="mono ${sign(chg)}">${pct(chg)}</b><small>${signed(last - ser.ref)}</small></span>
-          <span><i>Høyest</i><b class="mono">${money(hi)}</b></span>
-          <span><i>Lavest</i><b class="mono">${money(lo)}</b></span>
-          <span><i>Nå</i><b class="mono">${money(last)}</b><small>${ser.nowPoint ? "intradag-estimat" : "siste sluttkurs"}</small></span>
-        </div>
-        <p class="muted" style="margin:8px 0 0;font-size:12.5px">Kurven viser hva beholdningen var verdt dag for dag, regnet fra verdien du registrerte${earliest ? ` (${fmtDate(earliest)})` : ""} og fondenes kurver i NOK. Innskudd du har registrert kommer med fra sin dato (gir et hopp i kurven).</p>
+        <div class="xh-label" data-default="1"><b class="mono ${pm ? sign(chg) : ""}">${pm ? pct(chg) : money(last)}</b><span class="mono ${sign(gain)}">${pm ? signed(gain) : `${signed(gain)} (${pct(chg)})`}</span><span class="muted">avkastning siden ${start}${ser.depIn > 0 ? ` · innskudd ${money(ser.depIn)} holdt utenfor` : ""}</span></div>
+        ${pm ? bigChart({ ...serD, nok: ser.twr, ref: 1 }, "pct", false) : bigChart(serD, "kr", false)}
+        ${ser.marks.length ? `<div class="legend"><span><i class="dep-mark"></i>Innskudd${pm ? " – påvirker ikke prosenten" : " – gir et hopp i verdien"}</span></div>` : ""}
+        <div class="levels two" style="margin-top:10px">${tiles}</div>
+        <p class="muted" style="margin:8px 0 0;font-size:12.5px">${pm ? "Kurven viser avkastningen i prosent fra periodens start. Den følger bare kursutviklingen i fondene – innskudd flytter den ikke." : `Kurven viser hva beholdningen var verdt dag for dag, regnet fra verdien du registrerte${earliest ? ` (${fmtDate(earliest)})` : ""} og fondenes kurver i NOK. Innskudd gir et hopp i verdien, men regnes ikke som avkastning.`} Prosenten er tidsvektet: hver dags kursendring teller likt, uansett hvor mye som ble satt inn underveis.</p>
       </div></div>`;
   }
 
@@ -620,7 +659,12 @@
         const chg = ser.ref ? v / ser.ref - 1 : null;
         const lbl = ser.kind === "intra" ? ser.labels[i] : (String(ser.labels[i]).endsWith(" nå") ? "nå" : fmtDate(ser.labels[i]));
         if (kind.startsWith("mk:")) { const ib = ser.idx && isNum(ser.idx[i]) && ser.refIdx ? ser.idx[i] / ser.refIdx - 1 : null; label.innerHTML = `<b class="mono ${sign(chg)}">${pct(chg)}</b><span class="muted">${esc(fmtDate(ser.labels[i]))}${ib != null ? ` · S&P 500 ${pct(ib)}` : ""}${ib != null && chg != null ? ` · <span class="${sign(chg - ib)}" style="font-weight:700">${pct(chg - ib)} relativt</span>` : ""}</span>`; return; }
-        label.innerHTML = `<b class="mono">${kind === "verdi" ? money(v) : num(v, 2) + " kr"}</b><span class="mono ${sign(chg)}">${kind === "verdi" ? signed(v - ser.ref) + " (" + pct(chg) + ")" : pct(chg)}</span><span class="muted">${esc(lbl)}${ser.idx && isNum(ser.idx[i]) && ser.refIdx ? ` · indeks ${pct(ser.idx[i] / ser.refIdx - 1)}` : ""}</span>`;
+        if (kind === "verdi") {   // verdi, avkastning uten innskudd og eventuelt innskudd denne dagen
+          const tw = ser.twr[i] - 1, gn = ser.gain[i], pm = chartState.vkind === "pct";
+          label.innerHTML = `<b class="mono ${pm ? sign(tw) : ""}">${pm ? pct(tw) : money(v)}</b><span class="mono ${sign(gn)}">${pm ? signed(gn) : `${signed(gn)} (${pct(tw)})`}</span><span class="muted">${esc(lbl)}${pm ? " · verdi " + money(v) : ""}${ser.flows[i] > 0 ? " · innskudd " + money(ser.flows[i]) : ""}</span>`;
+          return;
+        }
+        label.innerHTML = `<b class="mono">${num(v, 2) + " kr"}</b><span class="mono ${sign(chg)}">${pct(chg)}</span><span class="muted">${esc(lbl)}${ser.idx && isNum(ser.idx[i]) && ser.refIdx ? ` · indeks ${pct(ser.idx[i] / ser.refIdx - 1)}` : ""}</span>`;
       };
       const hide = () => { g.style.display = "none"; label.innerHTML = defaultHtml; };
       svg.addEventListener("pointerdown", e => { svg.setPointerCapture && svg.setPointerCapture(e.pointerId); show(e.clientX); });
@@ -1045,10 +1089,10 @@
       ])}<p class="hint" style="margin-top:8px">Regnet fra beholdningen din og fondenes <b>offisielle</b> andelskurser – ingen estimater. Skal stemme med bankappen når den viser kurser for ${fmtDate(t.bankAsOf)} (banken ligger 1–2 børsdager etter markedet). Du trenger bare å legge inn nye tall etter innskudd.</p></div>`;
       html += `<div class="section">${sectionHead("Estimat akkurat nå")}${summaryCard([
         ["Estimert verdi", money(t.totNow)],
-        ["Siden bankens kurs", signed(t.totNow - t.bankTot), sign(t.totNow - t.bankTot), pct(t.bankTot ? t.totNow / t.bankTot - 1 : null)],
+        ["Siden bankens kurs", signed(t.sinceBank), sign(t.sinceBank), pct(t.bankTot ? t.sinceBank / t.bankTot : null)],
         ["I dag", signed(t.todayKr), sign(t.todayKr), pct(t.totBase ? t.todayKr / t.totBase : null)],
         ["Oppdatert", t.asOf ? fmtClock(t.asOf) + (t.fresh ? "" : t.anyOpen ? " (forsinket)" : " · børs stengt") : "siste sluttkurs", ""],
-      ])}<p class="hint" style="margin-top:8px">Dagene etter ${fmtDate(t.bankAsOf)} – og i dag – er <b>anslått</b> ut fra børsene (typisk avvik 0,5–2 % per fond). Dette tallet vil derfor avvike fra banken til kursene er publisert.${t.invested && t.invested > (t.bankInv || 0) ? ` Inkluderer ${money(t.invested - t.bankInv)} i innskudd som ikke er med i bankens tall ennå.` : ""}</p></div>`;
+      ])}<p class="hint" style="margin-top:8px">Dagene etter ${fmtDate(t.bankAsOf)} – og i dag – er <b>anslått</b> ut fra børsene (typisk avvik 0,5–2 % per fond). Dette tallet vil derfor avvike fra banken til kursene er publisert.${t.outside > 0 ? ` Estimert verdi inkluderer ${money(t.outside)} i innskudd som ikke er med i bankens tall ennå. De er holdt utenfor «Siden bankens kurs», som bare viser kursendringen.` : ""}</p></div>`;
       html += `<div class="section">${sectionHead("Utvikling dag for dag")}${valueChartBlock()}</div>`;
       html += `<div class="section">${sectionHead("Dine fond", ests.length)}${ests.map(({ h, e }) => `
         <div class="fund v-hold" style="border-left-color:var(--accent)">
@@ -1056,7 +1100,7 @@
           <div class="levels two" style="margin-top:8px">
             <span><i>I banken · ${fmtDate(e.bankAsOf)}</i><b class="mono">${money(e.bank)}</b><small>${h.synthetic ? "bare innskudd" : "lagt inn " + money(h.value) + " " + fmtDate(h.date)}${e.bankDeps ? ` + innskudd ${money(e.bankDeps)}` : ""}</small></span>
             ${e.bankCost ? `<span><i>Avkastning</i><b class="mono ${sign(e.bankRet)}">${pct(e.bankRetPct, true, 2)}</b><small class="mono ${sign(e.bankRet)}">${signed(e.bankRet)}</small></span>` : `<span><i>Gevinst siden ${fmtDate(h.date)}</i><b class="mono ${sign(e.sinceKr)}">${pct(e.sincePct)}</b><small class="mono ${sign(e.sinceKr)}">${signed(e.sinceKr)}</small></span>`}
-            <span><i>Nå (estimat)</i><b class="mono">${money(e.now)}</b><small class="mono ${sign(e.now - e.bank)}">${signed(e.now - e.bank)} siden bankkurs${e.pendingSum ? " · inkl. under beh." : ""}</small></span>
+            <span><i>Nå (estimat)</i><b class="mono">${money(e.now)}</b><small class="mono ${sign(e.now - e.bank - Math.max(0, e.depSum - e.bankDeps))}">${signed(e.now - e.bank - Math.max(0, e.depSum - e.bankDeps))} siden bankkurs${e.depSum - e.bankDeps > 0 ? ` · + innskudd ${money(e.depSum - e.bankDeps)}` : ""}</small></span>
             <span><i>I dag</i><b class="mono ${sign(e.todayKr)}">${pct(e.today)}</b><small class="mono ${sign(e.todayKr)}">${signed(e.todayKr)}</small></span>
           </div>
           ${e.useIntra && e.est.fx ? `<p class="muted" style="margin:8px 0 0;font-size:12.5px">Indeks ${pct(e.est.proxy_change)} i ${esc(e.est.proxy_currency)} · valuta ${esc(e.est.fx.pair)} ${pct(e.est.fx.change)} → ${pct(e.today)} i NOK</p>` : ""}
@@ -1859,7 +1903,7 @@
       <div class="gutter sheet-body">
         <div class="form">
           <label class="field"><span>Fond</span><select id="ff-id" class="search-input" ${existing ? "disabled" : ""}>${options}</select></label>
-          <label class="field"><span>Verdi (NOK)</span><input id="ff-value" type="number" inputmode="decimal" min="0" step="1" value="${existing ? existing.value : ""}" placeholder="f.eks. 367437"></label>
+          <label class="field"><span>Verdi (NOK)</span><input id="ff-value" type="number" inputmode="decimal" min="0" step="1" value="${existing ? existing.value : ""}" placeholder="f.eks. 250000"></label>
           <label class="field"><span>Verdien gjelder dato</span><input id="ff-date" type="date" value="${existing ? existing.date : today()}"></label>
           <p id="ff-msg" class="neg" style="margin:0"></p>
           <div class="btn-row"><button class="btn" id="ff-ok" data-id="${esc(existing ? existing.id : "")}">${existing ? "Lagre" : "Legg til"}</button>${existing ? `<button class="btn danger" id="ff-remove" data-id="${esc(existing.id)}">Fjern</button>` : ""}</div>
@@ -1917,7 +1961,7 @@
       $("#bu-msg").className = "pos"; $("#bu-msg").textContent = `Fylte inn ${n} fond. Sjekk tallene og trykk Lagre.`;
     });
   }
-  // Kode: {"date":"2026-11-10","total":746378,"funds":{"klp_global":[verdi,innskutt,underBeh],…}}
+  // Kode: {"date":"2026-11-10","total":500000,"funds":{"klp_global":[verdi,innskutt,underBeh],…}}
   function prevWeekday() {
     const d = new Date(); d.setDate(d.getDate() - 1);
     while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1);
@@ -2127,6 +2171,8 @@
     }
     const fr = e.target.closest("[data-frange]");
     if (fr) { chartState.range = fr.dataset.frange; saveChart(); rerenderCharts(); return; }
+    const vk = e.target.closest("[data-vkind]");
+    if (vk) { chartState.vkind = vk.dataset.vkind; try { localStorage.setItem("ar.vkind", chartState.vkind); } catch (x) { /* ignorer */ } rerenderCharts(); return; }
     const fm = e.target.closest("[data-fmode]");
     if (fm) { chartState.mode = fm.dataset.fmode; saveChart(); rerenderCharts(); return; }
     if (e.target.closest("[data-fsma]")) { chartState.sma = !chartState.sma; saveChart(); rerenderCharts(); return; }

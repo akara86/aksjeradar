@@ -3,12 +3,18 @@ import json, sys
 from playwright.sync_api import sync_playwright
 
 URL = "https://akara86.github.io/aksjeradar/"
-PF = {"funds": [{"id": "klp_global", "value": 392907, "date": "2026-11-24", "cost": 390160},
-                {"id": "storebrand_solutions", "value": 260765, "date": "2026-11-24", "cost": 211803},
-                {"id": "gambak", "value": 162787, "date": "2026-11-24", "cost": 110199},
-                {"id": "klp_em", "value": 77118, "date": "2026-11-24", "cost": 79299},
-                {"id": "dnb_teknologi", "value": 68927, "date": "2026-11-24", "cost": 69400}],
-      "deposits": [], "basis": {"date": "2026-11-24", "invested": 806179}}
+# Oppdiktet eksempelportefølje med runde tall – aldri ekte beholdning. Datoene følger dagens dato,
+# slik at innskuddene alltid ligger inne i 1M-grafen og testen dekker avkastning uten innskudd.
+import datetime as _dt
+_day = lambda n: (_dt.date.today() - _dt.timedelta(days=n)).isoformat()
+PF = {"funds": [{"id": "klp_global", "value": 200000, "date": _day(35), "cost": 180000},
+                {"id": "storebrand_solutions", "value": 150000, "date": _day(35), "cost": 130000},
+                {"id": "gambak", "value": 100000, "date": _day(35), "cost": 80000},
+                {"id": "klp_em", "value": 50000, "date": _day(35), "cost": 52000},
+                {"id": "dnb_teknologi", "value": 50000, "date": _day(35), "cost": 48000}],
+      "deposits": [{"id": "klp_global", "date": _day(18), "amount": 20000}, {"id": "klp_em", "date": _day(18), "amount": 10000},
+                   {"id": "klp_global", "date": _day(8), "amount": 20000}],
+      "basis": {"date": _day(35), "invested": 490000}}
 out = {"errors": [], "console": [], "tabs": {}}
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -26,6 +32,21 @@ with sync_playwright() as p:
         pg.evaluate("localStorage.setItem('ar.tab','verdi')"); pg.evaluate(f"localStorage.setItem('ar.vmode','{vm}')")
         pg.reload(wait_until="networkidle"); pg.wait_for_timeout(1200)
         out["tabs"]["verdi_" + vm] = pg.inner_text("body")[:2500]
+    try:      # Verdigrafen med innskudd: avkastningen skal være uten innskuddene, i begge visninger og alle perioder
+        pg.evaluate("localStorage.setItem('ar.tab','verdi')"); pg.evaluate("localStorage.setItem('ar.vmode','oversikt')")
+        pg.reload(wait_until="networkidle"); pg.wait_for_timeout(1200)
+        out["verdi_graf"] = {"innskudd_i_test": sum(d["amount"] for d in PF["deposits"])}
+        for rng in ["1U", "1M", "3M", "1Å"]:
+            pg.click(f'[data-fchart="verdi"] [data-frange="{rng}"]'); pg.wait_for_timeout(300)
+            out["verdi_graf"][rng] = {"topp": pg.inner_text('[data-fchart="verdi"] .xh-label'), "ruter": pg.inner_text('[data-fchart="verdi"] .levels')}
+        pg.click('[data-fchart="verdi"] [data-frange="1M"]'); pg.wait_for_timeout(300)
+        pg.locator('[data-fchart="verdi"]').screenshot(path="smoke_verdigraf_kr.png")
+        pg.click('[data-vkind="pct"]'); pg.wait_for_timeout(300)
+        out["verdi_graf"]["1M_prosent"] = pg.inner_text('[data-fchart="verdi"] .xh-label')
+        pg.locator('[data-fchart="verdi"]').screenshot(path="smoke_verdigraf_pst.png")
+        pg.click('[data-vkind="kr"]'); pg.wait_for_timeout(200)
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append("verdigraf: " + str(e)[:300])
     for um in ["markeder", "sektorer", "fond", "om"]:      # Markedsutsikter: alle fire visningene, med hele teksten til kontroll mot kildene
         pg.evaluate("localStorage.setItem('ar.tab','utsikter')"); pg.evaluate(f"localStorage.setItem('ar.umode','{um}')")
         pg.reload(wait_until="networkidle"); pg.wait_for_timeout(1200)

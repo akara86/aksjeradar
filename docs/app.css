@@ -548,3 +548,6 @@ table.ol-views tr { cursor: default; }
 .levels.three { grid-template-columns: repeat(3, 1fr); }
 .ol-ca { font-family: var(--font-ui); font-size: 11.5px; font-weight: 500; color: var(--muted); margin-right: 5px; }
 .ol-now { display: inline-flex; align-items: center; gap: 6px; }
+/* Innskudd i verdigrafen */
+.bigchart .dep-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.chart .legend i.dep-mark { width: 9px; height: 9px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); box-sizing: border-box; }
