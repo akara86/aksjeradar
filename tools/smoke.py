@@ -15,6 +15,9 @@ PF = {"funds": [{"id": "klp_global", "value": 200000, "date": _day(35), "cost": 
       "deposits": [{"id": "klp_global", "date": _day(18), "amount": 20000}, {"id": "klp_em", "date": _day(18), "amount": 10000},
                    {"id": "klp_global", "date": _day(4), "amount": 20000}],
       "basis": {"date": _day(35), "invested": 490000}}
+# Snubletråd: repoet er offentlig, så porteføljen her skal være oppdiktet. Ekte beløp er sjelden hele tusen – stopp heller enn å lagre dem.
+assert all(x % 1000 == 0 for x in [h[k] for h in PF["funds"] for k in ("value", "cost")] + [d["amount"] for d in PF["deposits"]] + [PF["basis"]["invested"]]), \
+    "Eksempelporteføljen i tools/smoke.py skal bare ha oppdiktede, runde tall – aldri ekte beholdning."
 
 
 def fasit(funds, rng, now_value, now_point):
