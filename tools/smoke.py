@@ -1,5 +1,5 @@
 """Røyktest av den publiserte appen: åpner alle faner med en eksempelportefølje og samler JavaScript-feil."""
-import json, sys
+import json, re, sys
 from playwright.sync_api import sync_playwright
 
 URL = "https://akara86.github.io/aksjeradar/"
@@ -13,8 +13,46 @@ PF = {"funds": [{"id": "klp_global", "value": 200000, "date": _day(35), "cost": 
                 {"id": "klp_em", "value": 50000, "date": _day(35), "cost": 52000},
                 {"id": "dnb_teknologi", "value": 50000, "date": _day(35), "cost": 48000}],
       "deposits": [{"id": "klp_global", "date": _day(18), "amount": 20000}, {"id": "klp_em", "date": _day(18), "amount": 10000},
-                   {"id": "klp_global", "date": _day(8), "amount": 20000}],
+                   {"id": "klp_global", "date": _day(4), "amount": 20000}],
       "basis": {"date": _day(35), "invested": 490000}}
+
+
+def fasit(funds, rng, now_value, now_point):
+    """Uavhengig etterregning av verdigrafen: verdi dag for dag, innskudd og tidsvektet avkastning (innskudd holdt utenfor)."""
+    F = {f["id"]: f["history"] for f in funds}
+    days = sorted(set().union(*[set(F[h["id"]]["dates"]) for h in PF["funds"]]))
+    frm = (_dt.date.fromisoformat(days[-1]) - _dt.timedelta(days={"1U": 7, "1M": 31, "3M": 92, "6M": 183, "1Å": 366, "2Å": 740}[rng])).isoformat()
+    days = days[max(0, next((k for k, x in enumerate(days) if x > frm), len(days) - 1) - 1):]
+
+    def growth(fid, start, d, back=False):
+        ds, nok = F[fid]["dates"], F[fid]["nok"]
+        i = next((k for k, x in enumerate(ds) if x >= start), len(ds) - 1)
+        j = max((k for k, x in enumerate(ds) if x <= d), default=-1)
+        if j < 0:
+            return nok[0] / nok[i] if back else 1.0
+        return 1.0 if (j < i and not back) else nok[j] / nok[i]
+
+    vals, flows = [], []
+    for k, d in enumerate(days):
+        v = sum(h["value"] * growth(h["id"], h["date"], d, True) for h in PF["funds"])
+        v += sum(dp["amount"] * growth(dp["id"], dp["date"], d) for dp in PF["deposits"] if dp["date"] <= d)
+        vals.append(v)
+        flows.append(sum(dp["amount"] for dp in PF["deposits"] if k > 0 and days[k - 1] < dp["date"] <= d))
+    twr = 1.0
+    for k in range(1, len(vals)):
+        twr *= (vals[k] - flows[k]) / vals[k - 1]
+    dep, last = sum(flows), vals[-1]
+    if now_point:      # «nå»-punktet: appens intradag-estimat, med innskudd som er datert etter siste dagskurs
+        late = sum(dp["amount"] for dp in PF["deposits"] if dp["date"] > days[-1])
+        twr *= (now_value - late) / last
+        dep, last = dep + late, now_value
+    return {"start": days[0], "start_verdi": round(vals[0]), "innskudd": round(dep), "kroner": round(last - vals[0] - dep), "prosent": round((twr - 1) * 100, 2)}
+
+
+def tall(txt):
+    return float(re.sub(r"[^0-9,\-]", "", txt.replace("−", "-")).replace(",", "."))
+
+
 out = {"errors": [], "console": [], "tabs": {}}
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -36,9 +74,21 @@ with sync_playwright() as p:
         pg.evaluate("localStorage.setItem('ar.tab','verdi')"); pg.evaluate("localStorage.setItem('ar.vmode','oversikt')")
         pg.reload(wait_until="networkidle"); pg.wait_for_timeout(1200)
         out["verdi_graf"] = {"innskudd_i_test": sum(d["amount"] for d in PF["deposits"])}
-        for rng in ["1U", "1M", "3M", "1Å"]:
+        funds = pg.request.get(URL + "funds.json").json()["funds"]["funds"]
+        for rng in ["1U", "1M", "3M", "6M", "1Å", "2Å"]:
             pg.click(f'[data-fchart="verdi"] [data-frange="{rng}"]'); pg.wait_for_timeout(300)
-            out["verdi_graf"][rng] = {"topp": pg.inner_text('[data-fchart="verdi"] .xh-label'), "ruter": pg.inner_text('[data-fchart="verdi"] .levels')}
+            topp, ruter = pg.inner_text('[data-fchart="verdi"] .xh-label'), pg.inner_text('[data-fchart="verdi"] .levels')
+            # Grafens egne tall …
+            m = re.search(r"([+\-−][0-9\s\u00a0\u202f]+)kr\s*\(([+\-−][0-9,]+)\s*%\)", topp)
+            dm = re.search(r"innskudd ([0-9\s\u00a0\u202f]+)kr", topp)
+            app = {"kroner": tall(m.group(1)), "prosent": tall(m.group(2)), "innskudd": tall(dm.group(1)) if dm else 0}
+            now_value = tall(re.search(r"NÅ\s*([0-9\s\u00a0\u202f]+)kr", ruter, re.I).group(1))
+            # … mot en uavhengig etterregning fra de publiserte kursene
+            f = fasit(funds, rng, now_value, "intradag" in ruter)
+            ok = abs(app["kroner"] - f["kroner"]) <= 3 and abs(app["prosent"] - f["prosent"]) <= 0.06 and abs(app["innskudd"] - f["innskudd"]) <= 1
+            out["verdi_graf"][rng] = {"topp": topp, "ruter": ruter, "app": app, "fasit": f, "stemmer": ok}
+            if not ok:
+                out["errors"].append(f"verdigraf {rng}: appen viser {app}, etterregningen gir {f}")
         pg.click('[data-fchart="verdi"] [data-frange="1M"]'); pg.wait_for_timeout(300)
         pg.locator('[data-fchart="verdi"]').screenshot(path="smoke_verdigraf_kr.png")
         pg.click('[data-vkind="pct"]'); pg.wait_for_timeout(300)

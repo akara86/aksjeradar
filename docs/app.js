@@ -334,16 +334,15 @@
     bindCharts();
   }
 
-  // Daglig serie for en periode: første punkt er sluttkursen før perioden (referansen), så 1U = 5 børsdagers endring
+  // Daglig serie for en periode: første punkt er siste sluttkurs på eller før startdatoen (referansen), så 1U = endringen siste uke (5 børsdager).
+  // Datoene regnes i UTC, så perioden blir den samme uansett hvilken tidssone telefonen står i.
   function daysBack(range) { return { "1U": 7, "1M": 31, "3M": 92, "6M": 183, "1Å": 366, "2Å": 740 }[range] || 92; }
   function sliceDaily(h, range) {
     if (!h || !h.dates || h.dates.length < 2) return null;
-    const last = new Date(h.dates[h.dates.length - 1] + "T00:00:00");
-    const from = new Date(last); from.setDate(from.getDate() - daysBack(range));
-    const fromIso = from.toISOString().slice(0, 10);
-    let i0 = h.dates.findIndex(d => d >= fromIso);
-    if (i0 < 0) i0 = 0;
-    i0 = Math.max(0, i0 - 1);
+    const fromIso = new Date(new Date(h.dates[h.dates.length - 1] + "T00:00:00Z").getTime() - daysBack(range) * 86400000).toISOString().slice(0, 10);
+    let i1 = h.dates.findIndex(d => d > fromIso);
+    if (i1 < 0) i1 = h.dates.length - 1;
+    const i0 = Math.max(0, i1 - 1);
     const sl = a => (a ? a.slice(i0) : null);
     return { kind: "daily", labels: h.dates.slice(i0), nok: sl(h.nok), idx: sl(h.idx), sma: sl(h.sma200), fx: sl(h.fx), partial: i0 === 0 && h.dates[0] > fromIso };
   }
@@ -421,10 +420,13 @@
     for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) ticks.push(Math.round(v / step) * step);
     return ticks;
   }
-  function fmtTick(v, mode) {
+  // Antall desimaler (0–2) som trengs for at alle strekene på aksen vises riktig – f.eks. 2,5 % som «2,5» og ikke «3»
+  const tickDec = (ticks, div) => { for (let d = 0; d < 2; d++) { const m = Math.pow(10, d) / div; if (ticks.every(v => Math.abs(v * m - Math.round(v * m)) < 1e-6)) return d; } return 2; };
+  function fmtTick(v, mode, ticks) {
     if (Math.abs(v) < 1e-9) v = 0;
-    if (mode === "pct") return (v > 0 ? "+" : "") + num(v, Math.abs(v) < 3 && v !== 0 ? 1 : 0) + " %";
-    return v >= 10000 ? num(v / 1000, v < 100000 ? 1 : 0) + "k" : num(v, v < 3 ? 3 : v < 30 ? 2 : v < 100 ? 1 : 0);
+    if (mode === "pct") return v === 0 ? "0 %" : (v > 0 ? "+" : "") + num(v, tickDec(ticks || [v], 1)) + " %";
+    if (v >= 10000) return num(v / 1000, tickDec(ticks || [v], 1000)) + "k";
+    return num(v, v < 3 ? 3 : v < 30 ? 2 : v < 100 ? 1 : 0);
   }
   // Stor graf: område + linje, pene akser, valgfri indeks (stiplet) og 200d-snitt. Tegner i kr eller i % fra referansen.
   function bigChart(ser, mode, withSma) {
@@ -448,7 +450,7 @@
     const up = ser.invert ? !rise : rise;   // valuta: stigende kurs = svakere krone (rødt)
     const col = up ? "var(--up)" : "var(--down)";
     const ticks = niceTicks(lo, hi, 5).filter(v => v > lo && v < hi);
-    const grid = ticks.map(v => `<line x1="${padL}" x2="${W - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/><text x="${W - padR + 6}" y="${(y(v) + 3.5).toFixed(1)}" font-size="10" fill="var(--muted)">${fmtTick(v, mode)}</text>`).join("");
+    const grid = ticks.map(v => `<line x1="${padL}" x2="${W - padR}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)"/><text x="${W - padR + 6}" y="${(y(v) + 3.5).toFixed(1)}" font-size="10" fill="var(--muted)">${fmtTick(v, mode, ticks)}</text>`).join("");
     const refV = mode === "pct" ? 0 : ser.ref;
     const refLine = isNum(refV) && refV > lo && refV < hi ? `<line x1="${padL}" x2="${W - padR}" y1="${y(refV).toFixed(1)}" y2="${y(refV).toFixed(1)}" stroke="var(--muted)" stroke-dasharray="3 3" opacity=".7"/>` : "";
     // x-etiketter: 3–4 jevnt fordelt
@@ -549,7 +551,8 @@
   function valueSeries(range) {
     const hs = holdingsAll().map(h => ({ h, f: fundById(h.id) })).filter(x => x.f && x.f.history && x.f.history.nok);
     if (!hs.length) return null;
-    const master = hs.reduce((a, x) => (x.f.history.dates.length > a.f.history.dates.length ? x : a), hs[0]).f.history.dates;
+    // Alle dager der minst ett av fondene dine har kurs. Fondene følger ulike børskalendere, og et fond uten kurs en dag står i forrige kurs.
+    const master = Array.from(new Set(hs.flatMap(x => x.f.history.dates))).sort();
     const sl = sliceDaily({ dates: master, nok: master.map(() => 1) }, range);
     if (!sl) return null;
     const dates = sl.labels;
@@ -558,7 +561,7 @@
       const hh = f.history;
       let i = hh.dates.findIndex(x => x >= from); if (i < 0) i = hh.dates.length - 1;
       let j = -1; for (let k = hh.dates.length - 1; k >= 0; k--) if (hh.dates[k] <= d) { j = k; break; }
-      if (j < 0) return null;
+      if (j < 0) return back ? hh.nok[0] / hh.nok[i] : 1;   // før fondets historikk starter: verdien holdes flat
       return j < i && !back ? 1 : hh.nok[j] / hh.nok[i];
     };
     // Hver «bit» av beholdningen: registrert verdi og hvert innskudd – alle vokser med sitt fond
@@ -572,10 +575,8 @@
       let v = 0, fl = 0;
       pieces.forEach((p, pi) => {
         if (p.dep && d < p.from) return;
-        const g = growth(p.f, p.from, d, p.back);
-        if (g == null) return;
-        v += p.amount * g;
-        if (!had[pi]) { had[pi] = true; if (k > 0) fl += p.amount * g; }   // kommer inn i kurven denne dagen → innskudd, ikke avkastning
+        v += p.amount * growth(p.f, p.from, d, p.back);
+        if (!had[pi]) { had[pi] = true; if (k > 0) fl += p.amount; }   // kommer inn i kurven denne dagen → innskudd, ikke avkastning
       });
       vals.push(v); flows.push(fl);
     });
@@ -1332,7 +1333,7 @@
     const d = fxData(fxState.pair); if (!d) return;
     const last = d.dates[d.dates.length - 1];
     const from = new Date(new Date(last + "T00:00:00Z").getTime() - days * 86400000).toISOString().slice(0, 10);
-    let i = d.dates.findIndex(x => x >= from); if (i < 0) i = 0;
+    let i = d.dates.findIndex(x => x > from); if (i < 0) i = 0;   // referansen = siste kurs på eller før startdatoen, som i de andre grafene
     fxState.a = days >= 99999 ? 0 : Math.max(0, i - 1); fxState.b = d.dates.length - 1; fxState.preset = n;
   }
   function fxWindow() {

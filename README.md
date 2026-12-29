@@ -135,6 +135,8 @@ laget av `run.py`) og `docs/funds_now.json` (estimat hvert kvarter i børstiden,
 - **Verdi** – estimert verdi av fondene dine akkurat nå: du registrerer verdien fra banken og datoen,
   og appen regner videre med fondets kurve i NOK pluss dagens bevegelse i indeks-ETF-en × valutakurs,
   oppdatert hvert kvarter i børstiden, pluss en graf over hva dagens beholdning var verdt dag for dag.
+  Grafen kan vises i kroner eller som avkastning i prosent. Avkastningen er tidsvektet: innskudd du
+  registrerer gir et hopp i verdien, men holdes utenfor avkastningen, så prosenten bare viser kursutviklingen.
   Verdiene lagres bare på telefonen (sikkerhetskopi under «Mer»).
 - **Marked** – markedsbildet hver morgen: regime (risikovilje/blandet/forsiktig) og en skrevet oppsummering,
   nøkkeltall (VIX, 10-årsrente, olje, gull, USD/NOK, EUR/NOK), hvilke av de 11 sektorene og temaene
